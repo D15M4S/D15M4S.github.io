@@ -64,11 +64,14 @@ cover: ./images/cover.png  # 선택. 목록에 작은 썸네일로 보인다(md 
 
 ## 홈 ASCII 아트
 
-홈의 ASCII 초상은 `src/data/ascii.txt` 정적 파일이다. 원본 그림을 바꾸면 다시 만든다(Python, Pillow 필요).
+홈 오른쪽의 ASCII 아트는 `src/lib/ascii.ts`가 그린다(라이브러리 없음). 첫 프레임은 빌드 때 HTML에 들어가고,
+브라우저에서 천천히 움직인다. `prefers-reduced-motion`이면 멈춘 그림만 보인다.
+후보는 `attention`(기본, causal attention 행렬), `batch`(continuous batching), `wordmark`(이니셜 JB)이고,
+`src/pages/index.astro`의 `<AsciiHero variant="..." />`에서 바꾼다.
 
-```sh
-python scripts/make-ascii.py [원본 이미지] [폭]
-```
+## 커버 이미지
+
+frontmatter에 `cover`가 없으면 제목을 넣은 단색 커버가 자동으로 만들어진다(`src/components/Cover.astro`).
 
 ## 배포
 
@@ -77,4 +80,6 @@ python scripts/make-ascii.py [원본 이미지] [폭]
 
 ## 디자인 수정
 
-색은 `src/styles/global.css` 맨 위의 CSS 변수에서 바꾼다. 강조색은 `--accent` 하나다(라이트/다크 각각).
+스타일은 Tailwind CSS v4 유틸리티(레이아웃·간격·반응형)와 컴포넌트 CSS(헤더, 검색, 커버, 본문 등)를 함께 쓴다.
+색과 글꼴 토큰은 `src/styles/global.css`의 `@theme`에서 바꾼다. 강조색은 `--color-accent` 하나다.
+다크 모드는 헤더 토글로만 켠다(기본 라이트). `?theme=dark`를 주소에 붙이면 저장하지 않고 다크로 볼 수 있다.

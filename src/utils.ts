@@ -32,6 +32,10 @@ export interface TimelineItem {
   title: string;
   detail?: string;
   href?: string;
+  /** 글이면 요약, 읽는 시간, 커버용 원본 글 */
+  summary?: string;
+  minutes?: number;
+  entry?: Entry;
 }
 
 /** posts, study, activities, 다 읽은 책을 합쳐 최신순으로 반환한다. */
@@ -42,6 +46,9 @@ export async function getTimeline(): Promise<TimelineItem[]> {
       kind: kindLabel(e.collection),
       title: e.data.title,
       href: `/${e.collection}/${e.id}/`,
+      summary: e.data.description,
+      minutes: readingTime(e.body),
+      entry: e,
     }));
   const items = [
     ...fromEntries(await getPublished('posts')),
@@ -72,4 +79,18 @@ export async function getRelated(entry: Entry, limit = 3): Promise<Entry[]> {
     .sort((a, b) => b.score - a.score || b.e.data.date.valueOf() - a.e.data.date.valueOf())
     .slice(0, limit)
     .map((x) => x.e);
+}
+
+const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+
+/** 메타 줄용 날짜. 예: NOV 20, 2026 (withYear=false면 NOV 20) */
+export function metaDate(date: Date, withYear = true) {
+  const s = `${MONTHS[date.getMonth()]} ${date.getDate()}`;
+  return withYear ? `${s}, ${date.getFullYear()}` : s;
+}
+
+/** 'YYYY.MM' 또는 'YYYY.MM.DD' 문자열을 메타 줄용 날짜로 바꾼다. 예: MAY 또는 NOV 20 */
+export function metaDateFromString(s: string) {
+  const [, m, d] = s.split('.');
+  return d ? `${MONTHS[Number(m) - 1]} ${Number(d)}` : MONTHS[Number(m) - 1];
 }

@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import TimelineList from '../components/TimelineList.astro';
-import { getTimeline, type TimelineItem } from '../utils';
+import Cover from '../components/Cover.astro';
+import { getTimeline, metaDateFromString, type TimelineItem } from '../utils';
 
 const items = await getTimeline();
 const years = new Map<string, TimelineItem[]>();
@@ -9,33 +9,115 @@ for (const item of items) {
   const y = item.date.slice(0, 4);
   years.set(y, [...(years.get(y) ?? []), item]);
 }
+const external = (href?: string) => !!href && href.startsWith('http');
 ---
 
-<BaseLayout title="Timeline" description="글, 공부 기록, 자격증, 오픈소스, 경력을 한 줄씩 시간순으로">
-  <h1>Timeline</h1>
-  <p class="muted lead">글과 공부 기록, 그리고 그 밖의 활동을 시간순으로 모았습니다.</p>
-  {
-    [...years].map(([year, list]) => (
-      <section class="year">
-        <h2>{year}</h2>
-        <TimelineList items={list} />
-      </section>
-    ))
-  }
+<BaseLayout title="Timeline" description="글, 공부 기록, 자격증, 오픈소스, 경력을 시간순으로">
+  <div class="reveal">
+    {
+      [...years].map(([year, list]) => (
+        <section class="year grid grid-cols-[96px_1fr] max-md:grid-cols-1">
+          <h2 class="year-label">{year}</h2>
+          <ol class="rail">
+            {list.map((item) => (
+              <li class="entry">
+                <p class="meta-line">
+                  {metaDateFromString(item.date)}
+                  <span class="dot">·</span>
+                  {item.kind}
+                  {item.minutes && (
+                    <>
+                      <span class="dot">·</span>
+                      {item.minutes} min
+                    </>
+                  )}
+                  {item.detail && (
+                    <>
+                      <span class="dot">·</span>
+                      {item.detail}
+                    </>
+                  )}
+                </p>
+                <h3 class="mt-2 text-[19px] tracking-[-0.02em]">
+                  {item.href ? (
+                    <a
+                      href={item.href}
+                      class="transition-colors hover:text-accent"
+                      {...(external(item.href) ? { target: '_blank', rel: 'noopener' } : {})}
+                    >
+                      {item.title}
+                    </a>
+                  ) : (
+                    item.title
+                  )}
+                </h3>
+                {item.summary && <p class="mt-1.5 line-clamp-2 text-[15px] leading-[1.75] text-fg-2">{item.summary}</p>}
+                {item.kind === 'POST' && item.entry && (
+                  <a href={item.href} class="mt-5 block" tabindex="-1" aria-hidden="true">
+                    <Cover entry={item.entry} size="card" />
+                  </a>
+                )}
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))
+    }
+  </div>
 </BaseLayout>
 
 <style>
-  .lead {
-    margin: 0 0 2.5rem;
-  }
   .year + .year {
-    margin-top: 2.25rem;
+    margin-top: 12px;
   }
-  .year h2 {
-    font-size: 1.05rem;
-    font-variant-numeric: tabular-nums;
-    margin: 0 0 0.5rem;
-    padding-bottom: 0.5rem;
-    border-bottom: 1px solid var(--border);
+  .year-label {
+    position: relative;
+    margin: 0;
+    padding-top: 6px;
+    padding-right: 24px;
+    text-align: right;
+    font-family: var(--font-mono);
+    font-size: 15px;
+    letter-spacing: 0.02em;
+  }
+  .rail {
+    position: relative;
+    margin: 0;
+    padding: 0 0 24px 30px;
+    border-left: 1px solid var(--color-line);
+  }
+  .entry {
+    position: relative;
+    padding: 36px 0 28px;
+  }
+  .entry:first-child {
+    padding-top: 40px;
+  }
+  /* 세로선 위의 작은 원 */
+  .entry::before {
+    content: '';
+    position: absolute;
+    left: -35px;
+    top: calc(36px + 3px);
+    width: 9px;
+    height: 9px;
+    border: 1px solid var(--color-fg-3);
+    border-radius: 50%;
+    background: var(--color-bg);
+  }
+  .entry:first-child::before {
+    top: calc(40px + 3px);
+  }
+  @media (max-width: 767px) {
+    .year-label {
+      text-align: left;
+      padding: 0 0 4px;
+    }
+    .rail {
+      padding-left: 22px;
+    }
+    .entry::before {
+      left: -27px;
+    }
   }
 </style>

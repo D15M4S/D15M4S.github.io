@@ -21,61 +21,60 @@ education: B.S. Computer Engineering (Big Data Track) · Hansung University`;
 ---
 
 <BaseLayout title="About" description={`${AUTHOR} — ${ROLE}`}>
-  <h1>{AUTHOR}</h1>
-  <p class="muted role">{ROLE}</p>
+  <div class="about reveal max-w-[560px]">
+    <img src="/avatar.png" alt="JongBeom Park 일러스트" width="52" height="52" class="mt-2 mb-7 size-[52px] rounded-full border border-line" />
 
-  <Code code={profile} lang="yaml" themes={{ light: 'github-light', dark: 'github-dark' }} />
-
-  <div class="prose">
+    <p class="text-fg">
+      안녕하세요, 박종범입니다. LLM 서빙과 추론 인프라를 다룹니다.
+    </p>
     <p>
-      ezCaretech AI Team에서 AI Platform Engineer로 일합니다. LLM Serving, Inference Infra, Agent
-      Workload에 관심이 있고, 지금은 vLLM으로 local LLM serving 벤치마크를 하고 있습니다.
+      지금은 <span class="em">ezCaretech</span> AI Team에서 AI Platform Engineer로 일합니다(2024.12~).
+      관심 분야는 LLM Serving, Inference Infra, Agent Workload이고, 요즘은 vLLM으로 local LLM serving
+      벤치마크를 하고 있습니다.
+    </p>
+    <p>
+      <a href="https://github.com/huggingface/transformers/pull/39552">huggingface/transformers</a>의
+      한국어 문서 번역에 기여했고(2025.07 merged), Kubernetes 운영 자격인
+      <a href="https://www.credly.com/badges/29458e4e-3319-45d6-bcc9-c375d8b284b3/public_url">CKA</a>를
+      가지고 있습니다.
     </p>
   </div>
 
-  <dl class="rows">
-    <dt>CKA</dt>
-    <dd>
-      <a href="https://www.credly.com/badges/29458e4e-3319-45d6-bcc9-c375d8b284b3/public_url">Credly 배지</a>
-    </dd>
-    <dt>OSS</dt>
-    <dd>
-      <a href="https://github.com/huggingface/transformers/pull/39552">huggingface/transformers #39552</a>
-    </dd>
-    <dt>GitHub</dt>
-    <dd><a href={LINKS.github}>github.com/D15M4S</a></dd>
-    <dt>LinkedIn</dt>
-    <dd><a href={LINKS.linkedin}>linkedin.com/in/dismas5184</a></dd>
-    <dt>Email</dt>
-    <dd><a href={LINKS.email}>dismas5184@gmail.com</a></dd>
-    <dt>ORCID</dt>
-    <dd><a href={LINKS.orcid}>0009-0008-8295-3740</a></dd>
-  </dl>
+  <div class="reveal reveal-2 mt-8">
+    <Code code={profile} lang="yaml" themes={{ light: 'github-light', dark: 'github-dark' }} />
+  </div>
+
+  <div class="about reveal reveal-3 max-w-[560px]">
+    <p>
+      일이나 글에 대한 이야기는 <a href={LINKS.linkedin}>LinkedIn</a>,
+      <a href={LINKS.email}>Email</a>로 연락 주세요. 코드는 <a href={LINKS.github}>GitHub</a>, 연구 이력은
+      <a href={LINKS.orcid}>ORCID</a>에 있습니다.
+    </p>
+  </div>
 </BaseLayout>
 
 <style>
-  .role {
-    margin: 0 0 1.75rem;
+  .about p {
+    margin: 0 0 18px;
+    font-size: 15.5px;
+    line-height: 1.85;
+    color: var(--color-fg-2);
   }
-  .prose {
-    margin-top: 0.5rem;
+  .about p.text-fg {
+    color: var(--color-fg);
   }
-  .rows {
-    display: grid;
-    grid-template-columns: 5.5rem 1fr;
-    gap: 0.35rem 1rem;
-    margin: 1.5rem 0 0;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--border);
+  .about .em {
+    color: var(--color-fg);
+    font-weight: 500;
   }
-  .rows dt {
-    color: var(--text-muted);
-    font-size: 0.85rem;
-    padding-top: 0.15rem;
+  .about a {
+    color: var(--color-fg);
+    font-weight: 500;
+    border-bottom: 1px solid var(--color-line);
+    transition: color 0.15s, border-color 0.15s;
   }
-  .rows dd {
-    margin: 0;
-    min-width: 0;
-    overflow-wrap: anywhere;
+  .about a:hover {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
   }
 </style>

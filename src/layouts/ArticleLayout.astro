@@ -1,6 +1,7 @@
 ---
 import type { MarkdownHeading } from 'astro';
 import BaseLayout from './BaseLayout.astro';
+import Cover from '../components/Cover.astro';
 import { formatDate, readingTime, kindLabel, type Entry, type Kind } from '../utils';
 import { ROLE, LINKS, SITE_TITLE } from '../consts';
 
@@ -16,94 +17,120 @@ interface Props {
 const { entry, kind, prev, next, related, headings } = Astro.props;
 const { title, description, date, updated, tags } = entry.data;
 const minutes = readingTime(entry.body);
-const label = kind === 'posts' ? 'Posts' : 'Study';
 // 각주 제목(footnote-label)은 목차에서 뺀다.
 const toc = headings.filter((h) => h.depth >= 2 && h.depth <= 3 && h.slug !== 'footnote-label');
+const hasToc = toc.length >= 3;
 ---
 
 <BaseLayout title={title} description={description} type="article">
-  <article data-pagefind-body data-pagefind-meta={`kind:${kindLabel(kind)}`}>
-    <header class="article-header">
-      <a class="back" href={`/${kind}/`} data-pagefind-ignore>{label}</a>
-      <h1>{title}</h1>
-      <p class="meta" data-pagefind-ignore>
-        <time datetime={date.toISOString()}>{formatDate(date)}</time>
-        {updated && <span> · 수정 {formatDate(updated)}</span>}
-        <span> · {minutes}분</span>
-      </p>
+  <div class="relative">
+    <article data-pagefind-body data-pagefind-meta={`kind:${kindLabel(kind)}`}>
+      <header class="reveal">
+        <h1 class="mt-2 text-[32px] leading-tight tracking-[-0.03em] max-md:text-[26px]">{title}</h1>
+        <p class="mt-2.5 flex flex-wrap items-center gap-x-2 text-[12.5px] text-fg-3" data-pagefind-ignore>
+          <span>Written on {formatDate(date)}</span>
+          {updated && <span>· Updated {formatDate(updated)}</span>}
+          <span>· {minutes} min read</span>
+          {tags.map((tag) => (
+            <a href={`/tags/${tag}/`} class="transition-colors hover:text-accent">#{tag}</a>
+          ))}
+        </p>
+      </header>
+
       {
-        tags.length > 0 && (
-          <p class="tags" data-pagefind-ignore>
-            {tags.map((tag) => (
-              <a href={`/tags/${tag}/`}>#{tag}</a>
-            ))}
-          </p>
+        kind === 'posts' && (
+          <div class="reveal reveal-2 mt-7" data-pagefind-ignore>
+            <Cover entry={entry} size="hero" eager />
+          </div>
         )
       }
-    </header>
+
+      {
+        hasToc && (
+          <details class="toc-inline" open data-pagefind-ignore>
+            <summary>Contents</summary>
+            <ol>
+              {toc.map((h) => (
+                <li class={`d${h.depth}`}>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ol>
+          </details>
+        )
+      }
+
+      <div class="prose reveal reveal-3 mt-8">
+        <slot />
+      </div>
+    </article>
 
     {
-      toc.length >= 3 && (
-        <details class="toc" open data-pagefind-ignore>
-          <summary>목차</summary>
-          <ol>
-            {toc.map((h) => (
-              <li class={`d${h.depth}`}>
-                <a href={`#${h.slug}`}>{h.text}</a>
-              </li>
-            ))}
-          </ol>
-        </details>
+      hasToc && (
+        <aside class:list={['toc-side', kind === 'posts' && 'with-cover']} aria-label="목차">
+          <div class="toc-sticky">
+            <p class="toc-label">Contents</p>
+            <ol>
+              {toc.map((h) => (
+                <li class={`d${h.depth}`}>
+                  <a href={`#${h.slug}`} data-toc={h.slug}>
+                    {h.text}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </aside>
       )
     }
+  </div>
 
-    <div class="prose">
-      <slot />
-    </div>
-  </article>
-
-  <aside class="author" aria-label="저자">
-    <img src="/avatar.png" alt="" width="48" height="48" loading="lazy" />
-    <div>
-      <p class="a-name">{SITE_TITLE}</p>
-      <p class="a-role">{ROLE}</p>
-      <p class="a-links">
-        <a href={LINKS.github}>GitHub</a>
-        <a href={LINKS.linkedin}>LinkedIn</a>
+  <aside class="mt-16 flex items-center gap-4 rounded-xl border border-line p-5" aria-label="저자">
+    <img src="/avatar.png" alt="" width="52" height="52" loading="lazy" class="size-[52px] flex-none rounded-full border border-line" />
+    <div class="leading-snug">
+      <p class="text-[15px] font-semibold">{SITE_TITLE}</p>
+      <p class="mt-0.5 text-[13px] text-fg-3">{ROLE}</p>
+      <p class="mt-1.5 flex gap-3.5 text-[12.5px] text-fg-2">
+        <a href={LINKS.github} class="transition-colors hover:text-accent">GitHub</a>
+        <a href={LINKS.linkedin} class="transition-colors hover:text-accent">LinkedIn</a>
       </p>
     </div>
   </aside>
 
   {
     related.length > 0 ? (
-      <nav class="related" aria-label="관련 글">
-        <h2 class="section-title">관련 글</h2>
-        <ul class="compact-list">
+      <nav class="mt-14" aria-label="관련 글">
+        <div class="sec-head">
+          <h2 class="sec-label">Related</h2>
+        </div>
+        <ul class="line-list">
           {related.map((e) => (
             <li>
-              <time datetime={e.data.date.toISOString()}>{formatDate(e.data.date)}</time>
-              <span class="kind">{kindLabel(e.collection)}</span>
-              <a href={`/${e.collection}/${e.id}/`}>{e.data.title}</a>
+              <a href={`/${e.collection}/${e.id}/`}>
+                <time datetime={e.data.date.toISOString()}>{formatDate(e.data.date)}</time>
+                <span class="kind">{kindLabel(e.collection)}</span>
+                <span class="t">{e.data.title}</span>
+              </a>
             </li>
           ))}
         </ul>
       </nav>
     ) : (
       (prev || next) && (
-        <nav class="pager" aria-label="이전/다음 글">
+        <nav class="mt-14 grid grid-cols-2 gap-6 border-t border-line pt-6" aria-label="이전/다음 글">
           <div>
             {prev && (
-              <a href={`/${kind}/${prev.id}/`}>
-                <span class="dir">이전 글</span>
-                <span class="t">{prev.data.title}</span>
+              <a href={`/${kind}/${prev.id}/`} class="group block">
+                <span class="meta-line block">Previous</span>
+                <span class="mt-1 block font-semibold transition-colors group-hover:text-accent">{prev.data.title}</span>
               </a>
             )}
           </div>
-          <div class="right">
+          <div class="text-right">
             {next && (
-              <a href={`/${kind}/${next.id}/`}>
-                <span class="dir">다음 글</span>
-                <span class="t">{next.data.title}</span>
+              <a href={`/${kind}/${next.id}/`} class="group block">
+                <span class="meta-line block">Next</span>
+                <span class="mt-1 block font-semibold transition-colors group-hover:text-accent">{next.data.title}</span>
               </a>
             )}
           </div>
@@ -113,142 +140,90 @@ const toc = headings.filter((h) => h.depth >= 2 && h.depth <= 3 && h.slug !== 'f
   }
 </BaseLayout>
 
+<script>
+  // 오른쪽 목차: 지금 읽는 제목을 표시한다.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-toc]')];
+  if (links.length) {
+    const targets = links
+      .map((a) => document.getElementById(a.dataset.toc!))
+      .filter((el): el is HTMLElement => !!el);
+    const update = () => {
+      let current = targets[0]?.id;
+      for (const t of targets) if (t.getBoundingClientRect().top < 120) current = t.id;
+      links.forEach((a) => a.classList.toggle('on', a.dataset.toc === current));
+    };
+    addEventListener('scroll', update, { passive: true });
+    update();
+  }
+</script>
+
 <style>
-  .article-header {
-    margin-bottom: 2rem;
-    padding-bottom: 1.5rem;
-    border-bottom: 1px solid var(--border);
+  /* 좁은 화면: 본문 위 접이식 목차 */
+  .toc-inline {
+    margin-top: 28px;
+    padding: 14px 18px;
+    border: 1px solid var(--color-line);
+    border-radius: 10px;
+    font-size: 14px;
   }
-  .back {
-    display: inline-block;
-    font-size: 0.85rem;
-    color: var(--text-muted);
-    margin-bottom: 0.75rem;
+  .toc-inline summary,
+  .toc-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-fg-3);
+    cursor: pointer;
   }
-  .back:hover {
-    color: var(--accent);
+  .toc-inline ol {
+    margin-top: 8px;
+    line-height: 1.95;
   }
-  .meta {
-    margin: 0.5rem 0 0;
-    font-size: 0.9rem;
-    color: var(--text-muted);
-    font-variant-numeric: tabular-nums;
+  .toc-inline a,
+  .toc-side a {
+    color: var(--color-fg-3);
+    transition: color 0.15s;
   }
-  .tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 0.75rem;
-    margin: 0.5rem 0 0;
-    font-size: 0.85rem;
+  .toc-inline a:hover,
+  .toc-side a:hover,
+  .toc-side a.on {
+    color: var(--color-fg);
+  }
+  .d3 {
+    padding-left: 12px;
   }
 
-  /* 목차 */
-  .toc {
-    margin: 0 0 2.5rem;
-    padding-left: 1rem;
-    border-left: 2px solid var(--border);
-    font-size: 0.92rem;
-  }
-  .toc summary {
-    cursor: pointer;
-    color: var(--text-muted);
-    font-size: 0.8rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    list-style: none;
-  }
-  .toc summary::-webkit-details-marker {
+  /* 넓은 화면: 본문 오른쪽 여백에 고정 목차 */
+  .toc-side {
     display: none;
   }
-  .toc summary::after {
-    content: ' +';
-  }
-  .toc[open] summary::after {
-    content: ' −';
-  }
-  .toc ol {
-    list-style: none;
-    margin: 0.5rem 0 0;
-    padding: 0;
-    line-height: 1.9;
-  }
-  .toc .d3 {
-    padding-left: 1rem;
-  }
-  .toc a {
-    color: var(--text-muted);
-  }
-  .toc a:hover {
-    color: var(--accent);
-    text-decoration: none;
-  }
-
-  /* 저자 박스 */
-  .author {
-    display: flex;
-    gap: 1rem;
-    align-items: center;
-    margin-top: 4rem;
-    padding: 1.25rem 0;
-    border-top: 1px solid var(--border);
-    border-bottom: 1px solid var(--border);
-  }
-  .author img {
-    flex: none;
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    border: 1px solid var(--border);
-    background: var(--inline-code-bg);
-  }
-  .author p {
-    margin: 0;
-    line-height: 1.5;
-  }
-  .a-name {
-    font-weight: 600;
-  }
-  .a-role {
-    font-size: 0.88rem;
-    color: var(--text-muted);
-  }
-  .a-links {
-    display: flex;
-    gap: 0.9rem;
-    font-size: 0.85rem;
-    margin-top: 0.15rem !important;
-  }
-
-  .related {
-    margin-top: 2.5rem;
-  }
-
-  .pager {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1.5rem;
-    margin-top: 2.5rem;
-  }
-  .pager .right {
-    text-align: right;
-  }
-  .pager a {
-    display: block;
-  }
-  .pager a:hover {
-    text-decoration: none;
-  }
-  .dir {
-    display: block;
-    font-size: 0.8rem;
-    color: var(--text-muted);
-  }
-  .t {
-    color: var(--text);
-    font-weight: 600;
-    line-height: 1.5;
-  }
-  .pager a:hover .t {
-    color: var(--accent);
+  @media (min-width: 1240px) {
+    .toc-inline {
+      display: none;
+    }
+    .toc-side {
+      display: block;
+      position: absolute;
+      top: 0;
+      left: calc(100% + 44px);
+      width: 200px;
+      height: 100%;
+    }
+    /* 커버가 있는 글은 커버 아래 높이에서 시작한다 */
+    .toc-side.with-cover {
+      top: 500px;
+      height: calc(100% - 500px);
+    }
+    .toc-sticky {
+      position: sticky;
+      top: 40px;
+    }
+    .toc-side ol {
+      margin-top: 12px;
+      padding-left: 12px;
+      border-left: 1px solid var(--color-line);
+      font-size: 12.5px;
+      line-height: 2;
+    }
   }
 </style>

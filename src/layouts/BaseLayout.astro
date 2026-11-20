@@ -43,19 +43,19 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         try {
           t = localStorage.getItem('theme');
         } catch (e) {}
-        if (t !== 'light' && t !== 'dark') {
-          t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        }
+        // ?theme=dark 로 열면 저장하지 않고 그 테마로 본다(공유·확인용).
+        var q = new URLSearchParams(location.search).get('theme');
+        if (q === 'dark' || q === 'light') t = q;
+        // 기본은 라이트. 사용자가 토글로 고른 값만 따른다.
+        if (t !== 'dark') t = 'light';
         document.documentElement.setAttribute('data-theme', t);
       })();
     </script>
   </head>
   <body>
     <Header />
-    <main>
-      <div class="container">
-        <slot />
-      </div>
+    <main class="wrap min-h-[60vh] pt-4 pb-24">
+      <slot />
     </main>
     <Footer />
     <Search />

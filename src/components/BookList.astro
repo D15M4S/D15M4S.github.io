@@ -3,9 +3,11 @@ import type { Book } from '../data/books';
 
 interface Props {
   books: Book[];
+  /** 홈처럼 좁은 칸에서는 표지를 4열로 촘촘하게 놓는다. */
+  compact?: boolean;
 }
-const { books } = Astro.props;
-// 표지가 있는 책은 표지만 작게, 없는 책은 제목·저자 텍스트로 보여 준다.
+const { books, compact = false } = Astro.props;
+// 표지가 있는 책은 표지 그리드로, 없는 책은 제목·저자 텍스트로 보여 준다.
 const withCover = books.filter((b) => b.cover);
 const textOnly = books.filter((b) => !b.cover);
 const hrefOf = (b: Book) => (b.post ? `/${b.post}/` : b.link);
@@ -13,10 +15,17 @@ const hrefOf = (b: Book) => (b.post ? `/${b.post}/` : b.link);
 
 {
   withCover.length > 0 && (
-    <ul class="covers">
+    <ul class:list={['grid gap-3', compact ? 'grid-cols-4' : 'grid-cols-6 max-md:grid-cols-4']}>
       {withCover.map((b) => {
         const href = hrefOf(b);
-        const img = <img src={b.cover} alt={`${b.title} — ${b.author}`} loading="lazy" />;
+        const img = (
+          <img
+            src={b.cover}
+            alt={`${b.title} — ${b.author}`}
+            loading="lazy"
+            class="block aspect-[2/3] w-full rounded-[3px] border border-line object-cover transition-transform duration-200 hover:-translate-y-0.5"
+          />
+        );
         return <li title={`${b.title} — ${b.author}`}>{href ? <a href={href}>{img}</a> : img}</li>;
       })}
     </ul>
@@ -24,68 +33,22 @@ const hrefOf = (b: Book) => (b.post ? `/${b.post}/` : b.link);
 }
 {
   textOnly.length > 0 && (
-    <ul class="books">
+    <ul class:list={['line-list', withCover.length > 0 && 'mt-4']}>
       {textOnly.map((b) => {
         const href = hrefOf(b);
         return (
           <li>
-            <span class="b-title">{href ? <a href={href}>{b.title}</a> : b.title}</span>
-            <span class="b-author"> · {b.author}</span>
-            {b.finished && <span class="b-date"> · {b.finished}</span>}
-            {b.note && <p class="b-note">{b.note}</p>}
+            <a href={href ?? '/bookshelf/'}>
+              {b.finished && <time>{b.finished}</time>}
+              <span class="t">
+                {b.title}
+                <span class="text-[13px] text-fg-3"> · {b.author}</span>
+                {b.note && <span class="mt-0.5 block text-[13px] text-fg-2">{b.note}</span>}
+              </span>
+            </a>
           </li>
         );
       })}
     </ul>
   )
 }
-
-<style>
-  .covers {
-    list-style: none;
-    margin: 0 0 1.25rem;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.9rem;
-  }
-  .covers li {
-    width: 84px;
-  }
-  .covers img {
-    display: block;
-    width: 84px;
-    aspect-ratio: 2 / 3;
-    object-fit: cover;
-    border: 1px solid var(--border);
-    border-radius: 2px;
-  }
-  .covers a:hover img {
-    border-color: var(--accent);
-  }
-  .books {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-  .books li {
-    padding: 0.4rem 0;
-  }
-  .b-title a {
-    color: var(--text);
-  }
-  .b-title a:hover {
-    color: var(--accent);
-    text-decoration: none;
-  }
-  .b-author,
-  .b-date {
-    color: var(--text-muted);
-    font-size: 0.9rem;
-  }
-  .b-note {
-    margin: 0.1rem 0 0;
-    color: var(--text-muted);
-    font-size: 0.9rem;
-  }
-</style>

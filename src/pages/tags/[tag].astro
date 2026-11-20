@@ -20,23 +20,19 @@ const { tag, entries } = Astro.props;
 ---
 
 <BaseLayout title={`#${tag}`} description={`${tag} 태그가 붙은 글`}>
-  <h1>#{tag}</h1>
-  <p class="muted lead">{entries.length}개의 글</p>
-  <ul class="compact-list">
+  <h1 class="reveal mt-2 mb-3 text-[32px] tracking-[-0.03em]">#{tag}</h1>
+  <p class="reveal mb-10 text-[14.5px] text-fg-3">{entries.length}개의 글</p>
+  <ul class="line-list reveal reveal-2 border-t border-line">
     {
       entries.map((e) => (
         <li>
-          <time datetime={e.data.date.toISOString()}>{formatDate(e.data.date)}</time>
-          <span class="kind">{kindLabel(e.collection)}</span>
-          <a href={`/${e.collection}/${e.id}/`}>{e.data.title}</a>
+          <a href={`/${e.collection}/${e.id}/`}>
+            <time datetime={e.data.date.toISOString()}>{formatDate(e.data.date)}</time>
+            <span class="kind">{kindLabel(e.collection)}</span>
+            <span class="t">{e.data.title}</span>
+          </a>
         </li>
       ))
     }
   </ul>
 </BaseLayout>
-
-<style>
-  .lead {
-    margin: 0 0 2rem;
-  }
-</style>

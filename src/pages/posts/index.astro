@@ -1,19 +1,59 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import PostList from '../../components/PostList.astro';
-import { getPublished } from '../../utils';
+import Cover from '../../components/Cover.astro';
+import { getPublished, metaDate, readingTime } from '../../utils';
 
 const posts = await getPublished('posts');
+const [latest, ...rest] = posts;
 ---
 
 <BaseLayout title="Posts" description="정리한 기술 글 목록">
-  <h1>Posts</h1>
-  <p class="muted lead">정리해서 쓴 기술 글입니다.</p>
-  {posts.length > 0 ? <PostList posts={posts} /> : <p class="muted">아직 글이 없습니다.</p>}
+  <h1 class="reveal mt-2 mb-11 text-[32px] tracking-[-0.03em]">Posts</h1>
+
+  {
+    latest ? (
+      <a href={`/posts/${latest.id}/`} class="card group reveal reveal-2 block">
+        <Cover entry={latest} size="hero" eager />
+        <p class="meta-line mt-6">
+          <span class="text-accent">Latest</span>
+          <span class="dot">·</span>
+          {metaDate(latest.data.date)}
+          <span class="dot">·</span>
+          {readingTime(latest.body)} min
+        </p>
+        <h2 class="mt-3 text-[26px] tracking-[-0.03em] transition-colors group-hover:text-accent">{latest.data.title}</h2>
+        <p class="mt-3 line-clamp-3 text-[15px] leading-[1.75] text-fg-2">{latest.data.description}</p>
+      </a>
+    ) : (
+      <p class="text-sm text-fg-3">아직 글이 없습니다.</p>
+    )
+  }
+
+  {
+    rest.length > 0 && (
+      <div class="reveal reveal-3 mt-16 grid grid-cols-2 gap-x-8 gap-y-14 max-md:grid-cols-1">
+        {rest.map((post) => (
+          <a href={`/posts/${post.id}/`} class="card group block">
+            <Cover entry={post} size="card" />
+            <p class="meta-line mt-5">
+              {metaDate(post.data.date)}
+              <span class="dot">·</span>
+              {readingTime(post.body)} min
+            </p>
+            <h2 class="mt-2 text-[17px] tracking-[-0.02em] transition-colors group-hover:text-accent">{post.data.title}</h2>
+            <p class="mt-2 line-clamp-2 text-[13.5px] leading-relaxed text-fg-2">{post.data.description}</p>
+          </a>
+        ))}
+      </div>
+    )
+  }
 </BaseLayout>
 
 <style>
-  .lead {
-    margin: 0 0 2.5rem;
+  .card :global(.cover) {
+    transition: transform 0.25s ease;
+  }
+  .card:hover :global(.cover) {
+    transform: translateY(-3px);
   }
 </style>

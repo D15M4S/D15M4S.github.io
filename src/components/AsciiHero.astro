@@ -1,0 +1,41 @@
+---
+// 홈 히어로 오른쪽의 ASCII 아트. 첫 프레임은 빌드 때 HTML에 넣고, 브라우저에서 천천히 움직인다.
+import { asciiFrame, type AsciiVariant } from '../lib/ascii';
+
+interface Props {
+  variant?: AsciiVariant;
+}
+const { variant = 'attention' } = Astro.props;
+---
+
+<pre class="ascii-hero" data-variant={variant} aria-hidden="true">{asciiFrame(variant, 0)}</pre>
+
+<script>
+  import { asciiFrame, type AsciiVariant } from '../lib/ascii';
+
+  const el = document.querySelector<HTMLElement>('.ascii-hero');
+  if (el && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const variant = el.dataset.variant as AsciiVariant;
+    const start = performance.now();
+    const tick = () => {
+      // 탭이 보이지 않을 때는 그리지 않는다.
+      if (!document.hidden) el.textContent = asciiFrame(variant, performance.now() - start);
+      setTimeout(tick, 120);
+    };
+    setTimeout(tick, 120);
+  }
+</script>
+
+<style>
+  .ascii-hero {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 7.8px;
+    font-weight: 600;
+    line-height: 1.12;
+    letter-spacing: 0;
+    white-space: pre;
+    user-select: none;
+    color: color-mix(in srgb, var(--color-accent) 62%, var(--color-fg-3));
+  }
+</style>

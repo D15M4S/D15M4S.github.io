@@ -1,31 +1,32 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getPublished, formatDate } from '../../utils';
+import { getPublished, metaDate, readingTime } from '../../utils';
 
 const entries = await getPublished('study');
 ---
 
 <BaseLayout title="Study" description="공부하며 남기는 짧은 기록">
-  <h1>Study</h1>
-  <p class="muted lead">공부하며 남기는 짧은 기록입니다. 정리가 덜 된 글도 있습니다.</p>
+  <h1 class="reveal mt-2 mb-3 text-[32px] tracking-[-0.03em]">Study</h1>
+  <p class="reveal mb-10 text-[14.5px] text-fg-3">공부하며 남기는 짧은 기록입니다. 정리가 덜 된 글도 있습니다.</p>
   {
     entries.length > 0 ? (
-      <ul class="compact-list">
+      <ul class="reveal reveal-2 border-t border-line">
         {entries.map((e) => (
-          <li>
-            <time datetime={e.data.date.toISOString()}>{formatDate(e.data.date)}</time>
-            <a href={`/study/${e.id}/`}>{e.data.title}</a>
+          <li class="border-b border-line">
+            <a href={`/study/${e.id}/`} class="group block py-6">
+              <p class="meta-line">
+                {metaDate(e.data.date)}
+                <span class="dot">·</span>
+                {readingTime(e.body)} min
+              </p>
+              <h2 class="mt-2 text-[18px] tracking-[-0.02em] transition-colors group-hover:text-accent">{e.data.title}</h2>
+              <p class="mt-1.5 line-clamp-2 text-[14px] leading-relaxed text-fg-2">{e.data.description}</p>
+            </a>
           </li>
         ))}
       </ul>
     ) : (
-      <p class="muted">아직 기록이 없습니다.</p>
+      <p class="text-sm text-fg-3">아직 기록이 없습니다.</p>
     )
   }
 </BaseLayout>
-
-<style>
-  .lead {
-    margin: 0 0 2.5rem;
-  }
-</style>

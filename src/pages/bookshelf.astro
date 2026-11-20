@@ -10,22 +10,26 @@ const read = books
 ---
 
 <BaseLayout title="Bookshelf" description="읽고 있는 책과 읽은 책">
-  <h1>Bookshelf</h1>
+  <h1 class="reveal mt-2 mb-3 text-[32px] tracking-[-0.03em]">Bookshelf</h1>
   {
     books.length === 0 ? (
-      <p class="muted">준비 중입니다.</p>
+      <p class="text-[14.5px] text-fg-3">준비 중입니다.</p>
     ) : (
       <>
-        <p class="muted lead">읽고 있는 책과 읽은 책입니다.</p>
+        <p class="reveal mb-10 text-[14.5px] text-fg-3">읽고 있는 책과 읽은 책입니다.</p>
         {reading.length > 0 && (
-          <section>
-            <h2 class="section-title">Reading</h2>
+          <section class="reveal reveal-2">
+            <div class="sec-head mb-4">
+              <h2 class="sec-label">Reading</h2>
+            </div>
             <BookList books={reading} />
           </section>
         )}
         {read.length > 0 && (
-          <section>
-            <h2 class="section-title">Read</h2>
+          <section class="reveal reveal-3 mt-14">
+            <div class="sec-head mb-4">
+              <h2 class="sec-label">Read</h2>
+            </div>
             <BookList books={read} />
           </section>
         )}
@@ -33,12 +37,3 @@ const read = books
     )
   }
 </BaseLayout>
-
-<style>
-  .lead {
-    margin: 0 0 2.5rem;
-  }
-  section + section {
-    margin-top: 2.5rem;
-  }
-</style>
