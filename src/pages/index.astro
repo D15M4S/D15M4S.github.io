@@ -1,23 +1,15 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostList from '../components/PostList.astro';
-import BookList from '../components/BookList.astro';
 import AsciiHero from '../components/AsciiHero.astro';
 import { getPublished, type Entry } from '../utils';
-import { recentBooks } from '../data/books';
-import { now } from '../data/now';
 import { AUTHOR, LINKS } from '../consts';
 
-const allPosts = await getPublished('posts');
-const allStudy = await getPublished('study');
-// 글이 적을 때(합계 5편 이하)는 Posts와 Study를 "Writing" 한 목록으로 보여 준다. 빌드 때 정한다.
-const merged = allPosts.length + allStudy.length <= 5;
-const writing: Entry[] = [...allPosts, ...allStudy].sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-const posts = allPosts.slice(0, 3);
-const study = allStudy.slice(0, 5);
-// 아래 두 칸: 왼쪽은 Now(글이 적을 때) 또는 Study, 오른쪽은 Bookshelf. 책이 없으면 왼쪽 칸이 전체 폭을 쓴다.
-const shelf = recentBooks(8);
-const short = (d: Date) => d.toISOString().slice(2, 10).replaceAll('-', '.');
+// 히어로 아래에는 글 목록 하나만 둔다: Posts와 Study를 합친 최신순, 최대 10편.
+const LIMIT = 10;
+const writing: Entry[] = [...(await getPublished('posts')), ...(await getPublished('study'))]
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, LIMIT);
 const heroLinks = [
   { href: '/about/', label: 'About' },
   { href: LINKS.github, label: 'GitHub' },
@@ -54,83 +46,15 @@ const heroLinks = [
   </section>
 
   <section class="reveal reveal-2 mt-24 max-md:mt-16">
-    {
-      merged ? (
-        <>
-          <div class="sec-head">
-            <h2 class="sec-label">Writing</h2>
-            <a href="/posts/" class="sec-more">All posts &rarr;</a>
-          </div>
-          {writing.length > 0 ? (
-            <PostList posts={writing} showKind />
-          ) : (
-            <p class="py-4 text-sm text-fg-3">아직 글이 없습니다.</p>
-          )}
-        </>
-      ) : (
-        <>
-          <div class="sec-head">
-            <h2 class="sec-label">Posts</h2>
-            <a href="/posts/" class="sec-more">All posts &rarr;</a>
-          </div>
-          <PostList posts={posts} />
-        </>
-      )
-    }
+    <div class="sec-head">
+      <h2 class="sec-label">Writing</h2>
+    </div>
+    {writing.length > 0 ? <PostList posts={writing} showKind /> : <p class="py-4 text-sm text-fg-3">아직 글이 없습니다.</p>}
+    <p class="more">
+      <a href="/posts/" class="sec-more">All posts &rarr;</a>
+      <a href="/study/" class="sec-more">All study &rarr;</a>
+    </p>
   </section>
-
-  <div class:list={['reveal reveal-3 mt-20 grid gap-8 max-md:grid-cols-1 max-md:gap-16', shelf.length > 0 && 'grid-cols-2']}>
-    {
-      merged ? (
-        <section>
-          <div class="sec-head">
-            <h2 class="sec-label">Now</h2>
-            <a href="/about/" class="sec-more">About &rarr;</a>
-          </div>
-          <ul class="now-list">
-            {now.map((line) => (
-              <li>{line}</li>
-            ))}
-          </ul>
-        </section>
-      ) : (
-        <section>
-          <div class="sec-head">
-            <h2 class="sec-label">Study</h2>
-            <a href="/study/" class="sec-more">All study &rarr;</a>
-          </div>
-          {study.length > 0 ? (
-            <ul class="line-list">
-              {study.map((e) => (
-                <li>
-                  <a href={`/study/${e.id}/`}>
-                    <time datetime={e.data.date.toISOString()}>{short(e.data.date)}</time>
-                    <span class="t truncate">{e.data.title}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p class="py-4 text-sm text-fg-3">아직 기록이 없습니다.</p>
-          )}
-        </section>
-      )
-    }
-
-    {
-      shelf.length > 0 && (
-        <section>
-          <div class="sec-head">
-            <h2 class="sec-label">Bookshelf</h2>
-            <a href="/bookshelf/" class="sec-more">All books &rarr;</a>
-          </div>
-          <div class="pt-4">
-            <BookList books={shelf} compact />
-          </div>
-        </section>
-      )
-    }
-  </div>
 </BaseLayout>
 
 <style>
@@ -148,22 +72,12 @@ const heroLinks = [
     text-decoration-color: var(--color-accent);
   }
 
-  .now-list li {
-    position: relative;
-    padding: 13px 0 13px 18px;
-    border-bottom: 1px solid var(--color-line);
-    font-size: 15px;
-    line-height: 1.6;
-    color: var(--color-fg);
-  }
-  .now-list li::before {
-    content: '';
-    position: absolute;
-    left: 2px;
-    top: 23px;
-    width: 5px;
-    height: 5px;
-    background: var(--color-accent);
+  /* 목록 아래의 전체 보기 링크 */
+  .more {
+    display: flex;
+    justify-content: flex-end;
+    gap: 28px;
+    margin-top: 18px;
   }
 
   /* 이름 위로 강조색 빛이 한 번 지나간다 */

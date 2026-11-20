@@ -1,14 +1,13 @@
 ---
-// 책 표지 묶음. cover가 없는 책은 제목을 넣은 대체 표지를 같은 크기로 그린다.
+// 책 표지 그리드(Bookshelf 페이지). 표지 아래에 제목과 저자를 쓴다.
+// cover가 없는 책은 제목을 넣은 대체 표지를 같은 크기로 그린다.
 import type { Book } from '../data/books';
 import { coverCells, COVER_ALPHA } from '../lib/cover';
 
 interface Props {
   books: Book[];
-  /** 홈처럼 좁은 칸에서는 표지만 4열로 놓는다. 아니면 표지 아래에 제목과 저자를 쓴다. */
-  compact?: boolean;
 }
-const { books, compact = false } = Astro.props;
+const { books } = Astro.props;
 const hrefOf = (b: Book) => (b.post ? `/${b.post}/` : b.link);
 const external = (href?: string) => !!href && href.startsWith('http');
 // 대체 표지 위쪽의 6×4 패턴
@@ -16,45 +15,41 @@ const COLS = 6;
 const ROWS = 4;
 ---
 
-<ul class:list={['books', compact ? 'compact' : 'full']}>
+<ul class="books">
   {
     books.map((b) => {
       const href = hrefOf(b);
-      const label = `${b.title} · ${b.author}`;
-      const face = b.cover ? (
-        <img class="face" src={b.cover} alt={compact ? label : ''} width="300" height="386" loading="lazy" />
-      ) : (
-        <span class="face alt" role={compact ? 'img' : undefined} aria-label={compact ? label : undefined}>
-          <svg viewBox={`0 0 ${COLS} ${ROWS}`} preserveAspectRatio="none" aria-hidden="true">
-            {coverCells(`book/${b.title}`, COLS, ROWS).map((level, i) => (
-              <rect
-                x={(i % COLS) + 0.05}
-                y={Math.floor(i / COLS) + 0.05}
-                width="0.9"
-                height="0.9"
-                fill-opacity={COVER_ALPHA[level]}
-              />
-            ))}
-          </svg>
-          <span class="alt-title" aria-hidden="true">{b.title}</span>
-          <span class="alt-author" aria-hidden="true">{b.author}</span>
-        </span>
-      );
       const body = (
         <>
-          {face}
-          {!compact && (
-            <span class="cap">
-              <span class="cap-title">{b.title}</span>
-              <span class="cap-author">{b.author}</span>
-              {b.finished && <span class="cap-date">{b.finished}</span>}
-              {b.note && <span class="cap-note">{b.note}</span>}
+          {b.cover ? (
+            <img class="face" src={b.cover} alt="" width="300" height="386" loading="lazy" />
+          ) : (
+            <span class="face alt" aria-hidden="true">
+              <svg viewBox={`0 0 ${COLS} ${ROWS}`} preserveAspectRatio="none">
+                {coverCells(`book/${b.title}`, COLS, ROWS).map((level, i) => (
+                  <rect
+                    x={(i % COLS) + 0.05}
+                    y={Math.floor(i / COLS) + 0.05}
+                    width="0.9"
+                    height="0.9"
+                    fill-opacity={COVER_ALPHA[level]}
+                  />
+                ))}
+              </svg>
+              <span class="alt-title">{b.title}</span>
+              <span class="alt-author">{b.author}</span>
             </span>
           )}
+          <span class="cap">
+            <span class="cap-title">{b.title}</span>
+            <span class="cap-author">{b.author}</span>
+            {b.finished && <span class="cap-date">{b.finished}</span>}
+            {b.note && <span class="cap-note">{b.note}</span>}
+          </span>
         </>
       );
       return (
-        <li title={compact ? label : undefined}>
+        <li>
           {href ? (
             <a href={href} {...(external(href) ? { target: '_blank', rel: 'noopener' } : {})}>
               {body}
@@ -71,17 +66,11 @@ const ROWS = 4;
 <style>
   .books {
     display: grid;
-    gap: 14px 12px;
-  }
-  .books.compact {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-  .books.full {
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 28px 18px;
   }
   @media (max-width: 767px) {
-    .books.full {
+    .books {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }

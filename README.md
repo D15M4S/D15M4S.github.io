@@ -91,13 +91,13 @@ import Benchmark from '../../components/Benchmark.astro';
 
 ## 홈 구성
 
-- 글(Posts + Study)이 5편 이하이면 홈에 "Writing" 한 목록으로 보이고, 6편부터 Posts 목록으로 바뀐다(빌드 때 정한다).
-- 아래 두 칸의 왼쪽은 글이 5편 이하이면 "Now", 6편부터 Study 목록이다. 오른쪽은 Bookshelf이다. 책이 없으면 왼쪽 칸이 전체 폭을 쓴다.
-- Now의 내용은 `src/data/now.ts` 배열에서 고친다(세 줄 안팎).
+- 히어로 아래에는 "Writing" 목록 하나만 있다. Posts와 Study를 합쳐 최신순으로 최대 10편을 보여 준다(종류 라벨 포함).
+- 목록 아래의 링크로 Posts 전체와 Study 전체를 본다.
+- 편 수는 `src/pages/index.astro`의 `LIMIT`에서 바꾼다.
 
 ## Bookshelf
 
-`src/data/books.ts` 배열에 책을 추가한다. 배열이 비어 있으면 Bookshelf 메뉴와 홈의 Bookshelf 칸이 나오지 않는다.
+`src/data/books.ts` 배열에 책을 추가한다. 배열이 비어 있으면 Bookshelf 메뉴가 나오지 않는다.
 `finished`(다 읽은 달)가 있으면 Bookshelf에서 최근 다 읽은 순으로 놓인다. 없으면 배열의 순서를 따른다.
 
 표지는 `public/books/`에 저장한 파일만 쓴다(외부 주소를 직접 걸지 않는다). 폭 300px 안팎, 100KB 이하로 줄여 넣고

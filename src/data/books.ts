@@ -1,6 +1,6 @@
 /**
  * Bookshelf 데이터.
- * 배열이 비어 있으면 Bookshelf 메뉴와 홈의 Bookshelf 칸이 나오지 않는다.
+ * 배열이 비어 있으면 Bookshelf 메뉴가 나오지 않는다.
  *
  * 항목 예시:
  * {
@@ -48,11 +48,3 @@ export const books: Book[] = [
     link: 'https://www.hanbit.co.kr/books/B7716758239?code=B7716758239',
   },
 ];
-
-/** 홈에 보일 책: 읽는 중인 책, 다 읽은 책(최근 다 읽은 순, 날짜가 없으면 목록 순서) */
-export function recentBooks(limit = 8): Book[] {
-  const read = books
-    .filter((b) => b.status === 'read')
-    .sort((a, b) => (b.finished ?? '').localeCompare(a.finished ?? ''));
-  return [...books.filter((b) => b.status === 'reading'), ...read].slice(0, limit);
-}
