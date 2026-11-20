@@ -16,9 +16,39 @@
   --color-code-bg: #f6f7f8; /* 코드 블록 바탕 = surface */
   --shadow-scroll: rgb(0 0 0 / 0.13); /* 가로 스크롤 표시 그림자 */
 
-  --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui,
+  --font-sans: 'Pretendard Variable', Pretendard, 'Pretendard Fallback', -apple-system, BlinkMacSystemFont, system-ui,
     'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+}
+
+/* Pretendard 파일이 오기 전에 잠깐 보이는 Windows 기본 글꼴(맑은 고딕)의 글자 폭을 Pretendard에 맞춘다.
+   글꼴이 바뀔 때 줄바꿈이 달라져 본문이 밀리는 것을 막는다. 맑은 고딕이 없는 기기는 이 글꼴을 건너뛴다.
+   비율은 같은 문장의 폭을 두 글꼴로 재서 정했다(한글과 공백 0.864, 영문과 숫자 0.975). */
+@font-face {
+  font-family: 'Pretendard Fallback';
+  src: local('Malgun Gothic');
+  size-adjust: 86.4%;
+  unicode-range: U+0020, U+1100-11FF, U+3130-318F, U+AC00-D7A3;
+}
+@font-face {
+  font-family: 'Pretendard Fallback';
+  src: local('Malgun Gothic');
+  size-adjust: 97.5%;
+  unicode-range: U+0021-007E;
+}
+@font-face {
+  font-family: 'Pretendard Fallback';
+  font-weight: 700;
+  src: local('Malgun Gothic Bold');
+  size-adjust: 86.4%;
+  unicode-range: U+0020, U+1100-11FF, U+3130-318F, U+AC00-D7A3;
+}
+@font-face {
+  font-family: 'Pretendard Fallback';
+  font-weight: 700;
+  src: local('Malgun Gothic Bold');
+  size-adjust: 97.5%;
+  unicode-range: U+0021-007E;
 }
 
 :root[data-theme='dark'] {
