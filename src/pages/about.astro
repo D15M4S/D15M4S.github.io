@@ -1,95 +1,81 @@
 ---
+import { Code } from 'astro:components';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { AUTHOR, ROLE, LINKS } from '../consts';
+
+const profile = `whoami: AI Platform Engineer
+company: ezCaretech · AI Team (2024.12 ~)
+focus: [LLM Serving, Inference Infra, Agent Workload]
+now:
+  - Benchmarking local LLM serving with vLLM
+oss:
+  huggingface/transformers: Korean docs translation · merged 2025.07
+certs:
+  CKA: The Linux Foundation · 2026.05 (~2028.05)
+  빅데이터분석기사: Bigdata Analysis Engineer · Korea Data Agency · 2026.07
+  AICE Associate: KT · 2026.06 (~2029.06)
+  정보처리기사: Engineer Information Processing · HRD Korea · 2024.04
+  SQLD: SQL Developer · Korea Data Agency · 2024.09
+  OPIc: IH · ACTFL · 2026.09
+education: B.S. Computer Engineering (Big Data Track) · Hansung University`;
 ---
 
 <BaseLayout title="About" description={`${AUTHOR} — ${ROLE}`}>
   <h1>{AUTHOR}</h1>
   <p class="muted role">{ROLE}</p>
 
+  <Code code={profile} lang="yaml" themes={{ light: 'github-light', dark: 'github-dark' }} />
+
   <div class="prose">
-    <h2>Work</h2>
-    <dl class="rows">
-      <dt>2024.12 –</dt>
-      <dd>ezCaretech AI Team, AI Platform Engineer</dd>
-    </dl>
     <p>
-      관심 분야는 LLM Serving, Inference Infra, Agent Workload입니다. 지금은 vLLM으로 local LLM
-      serving 벤치마크를 하고 있습니다.
+      ezCaretech AI Team에서 AI Platform Engineer로 일합니다. LLM Serving, Inference Infra, Agent
+      Workload에 관심이 있고, 지금은 vLLM으로 local LLM serving 벤치마크를 하고 있습니다.
     </p>
-
-    <h2>Open Source</h2>
-    <dl class="rows">
-      <dt>2025.07</dt>
-      <dd>
-        huggingface/transformers 한국어 문서 번역 —
-        <a href="https://github.com/huggingface/transformers/pull/39552">PR #39552</a> (merged)
-      </dd>
-    </dl>
-
-    <h2>Certifications</h2>
-    <dl class="rows">
-      <dt>2026.09</dt>
-      <dd>OPIc IH</dd>
-      <dt>2026.07</dt>
-      <dd>빅데이터분석기사 (Bigdata Analysis Engineer)</dd>
-      <dt>2026.06</dt>
-      <dd>AICE Associate</dd>
-      <dt>2026.05</dt>
-      <dd>
-        CKA (Certified Kubernetes Administrator), 유효기간 2028.05 —
-        <a href="https://www.credly.com/badges/29458e4e-3319-45d6-bcc9-c375d8b284b3/public_url">Credly</a>
-      </dd>
-      <dt>2024.09</dt>
-      <dd>SQLD</dd>
-      <dt>2024.04</dt>
-      <dd>정보처리기사</dd>
-    </dl>
-
-    <h2>Education</h2>
-    <p>한성대학교 컴퓨터공학부 빅데이터트랙</p>
-
-    <h2>Contact</h2>
-    <dl class="rows">
-      <dt>GitHub</dt>
-      <dd><a href={LINKS.github}>github.com/D15M4S</a></dd>
-      <dt>LinkedIn</dt>
-      <dd><a href={LINKS.linkedin}>linkedin.com/in/dismas5184</a></dd>
-      <dt>Email</dt>
-      <dd><a href={LINKS.email}>dismas5184@gmail.com</a></dd>
-      <dt>ORCID</dt>
-      <dd><a href={LINKS.orcid}>0009-0008-8295-3740</a></dd>
-    </dl>
   </div>
+
+  <dl class="rows">
+    <dt>CKA</dt>
+    <dd>
+      <a href="https://www.credly.com/badges/29458e4e-3319-45d6-bcc9-c375d8b284b3/public_url">Credly 배지</a>
+    </dd>
+    <dt>OSS</dt>
+    <dd>
+      <a href="https://github.com/huggingface/transformers/pull/39552">huggingface/transformers #39552</a>
+    </dd>
+    <dt>GitHub</dt>
+    <dd><a href={LINKS.github}>github.com/D15M4S</a></dd>
+    <dt>LinkedIn</dt>
+    <dd><a href={LINKS.linkedin}>linkedin.com/in/dismas5184</a></dd>
+    <dt>Email</dt>
+    <dd><a href={LINKS.email}>dismas5184@gmail.com</a></dd>
+    <dt>ORCID</dt>
+    <dd><a href={LINKS.orcid}>0009-0008-8295-3740</a></dd>
+  </dl>
 </BaseLayout>
 
 <style>
   .role {
-    margin: 0 0 2rem;
+    margin: 0 0 1.75rem;
+  }
+  .prose {
+    margin-top: 0.5rem;
   }
   .rows {
     display: grid;
-    grid-template-columns: 6.5rem 1fr;
+    grid-template-columns: 5.5rem 1fr;
     gap: 0.35rem 1rem;
-    margin: 0 0 1.2rem;
+    margin: 1.5rem 0 0;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
   }
   .rows dt {
     color: var(--text-muted);
-    font-size: 0.92rem;
-    font-variant-numeric: tabular-nums;
-    padding-top: 0.1rem;
+    font-size: 0.85rem;
+    padding-top: 0.15rem;
   }
   .rows dd {
     margin: 0;
     min-width: 0;
-  }
-  @media (max-width: 480px) {
-    .rows {
-      grid-template-columns: 1fr;
-      gap: 0;
-    }
-    .rows dd {
-      margin-bottom: 0.6rem;
-    }
+    overflow-wrap: anywhere;
   }
 </style>

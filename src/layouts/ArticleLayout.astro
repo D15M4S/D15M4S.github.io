@@ -1,33 +1,39 @@
 ---
+import type { MarkdownHeading } from 'astro';
 import BaseLayout from './BaseLayout.astro';
-import { formatDate, readingTime, type Entry, type Kind } from '../utils';
+import { formatDate, readingTime, kindLabel, type Entry, type Kind } from '../utils';
+import { ROLE, LINKS, SITE_TITLE } from '../consts';
 
 interface Props {
   entry: Entry;
   kind: Kind;
   prev?: Entry;
   next?: Entry;
+  related: Entry[];
+  headings: MarkdownHeading[];
 }
 
-const { entry, kind, prev, next } = Astro.props;
+const { entry, kind, prev, next, related, headings } = Astro.props;
 const { title, description, date, updated, tags } = entry.data;
 const minutes = readingTime(entry.body);
-const label = kind === 'posts' ? 'Posts' : 'Notes';
+const label = kind === 'posts' ? 'Posts' : 'Study';
+// 각주 제목(footnote-label)은 목차에서 뺀다.
+const toc = headings.filter((h) => h.depth >= 2 && h.depth <= 3 && h.slug !== 'footnote-label');
 ---
 
 <BaseLayout title={title} description={description} type="article">
-  <article>
+  <article data-pagefind-body data-pagefind-meta={`kind:${kindLabel(kind)}`}>
     <header class="article-header">
-      <a class="back" href={`/${kind}/`}>{label}</a>
+      <a class="back" href={`/${kind}/`} data-pagefind-ignore>{label}</a>
       <h1>{title}</h1>
-      <p class="meta">
+      <p class="meta" data-pagefind-ignore>
         <time datetime={date.toISOString()}>{formatDate(date)}</time>
         {updated && <span> · 수정 {formatDate(updated)}</span>}
         <span> · {minutes}분</span>
       </p>
       {
         tags.length > 0 && (
-          <p class="tags">
+          <p class="tags" data-pagefind-ignore>
             {tags.map((tag) => (
               <a href={`/tags/${tag}/`}>#{tag}</a>
             ))}
@@ -35,38 +41,81 @@ const label = kind === 'posts' ? 'Posts' : 'Notes';
         )
       }
     </header>
+
+    {
+      toc.length >= 3 && (
+        <details class="toc" open data-pagefind-ignore>
+          <summary>목차</summary>
+          <ol>
+            {toc.map((h) => (
+              <li class={`d${h.depth}`}>
+                <a href={`#${h.slug}`}>{h.text}</a>
+              </li>
+            ))}
+          </ol>
+        </details>
+      )
+    }
+
     <div class="prose">
       <slot />
     </div>
   </article>
 
+  <aside class="author" aria-label="저자">
+    <img src="/avatar.png" alt="" width="48" height="48" loading="lazy" />
+    <div>
+      <p class="a-name">{SITE_TITLE}</p>
+      <p class="a-role">{ROLE}</p>
+      <p class="a-links">
+        <a href={LINKS.github}>GitHub</a>
+        <a href={LINKS.linkedin}>LinkedIn</a>
+      </p>
+    </div>
+  </aside>
+
   {
-    (prev || next) && (
-      <nav class="pager" aria-label="이전/다음 글">
-        <div>
-          {prev && (
-            <a href={`/${kind}/${prev.id}/`}>
-              <span class="dir">이전 글</span>
-              <span class="t">{prev.data.title}</span>
-            </a>
-          )}
-        </div>
-        <div class="right">
-          {next && (
-            <a href={`/${kind}/${next.id}/`}>
-              <span class="dir">다음 글</span>
-              <span class="t">{next.data.title}</span>
-            </a>
-          )}
-        </div>
+    related.length > 0 ? (
+      <nav class="related" aria-label="관련 글">
+        <h2 class="section-title">관련 글</h2>
+        <ul class="compact-list">
+          {related.map((e) => (
+            <li>
+              <time datetime={e.data.date.toISOString()}>{formatDate(e.data.date)}</time>
+              <span class="kind">{kindLabel(e.collection)}</span>
+              <a href={`/${e.collection}/${e.id}/`}>{e.data.title}</a>
+            </li>
+          ))}
+        </ul>
       </nav>
+    ) : (
+      (prev || next) && (
+        <nav class="pager" aria-label="이전/다음 글">
+          <div>
+            {prev && (
+              <a href={`/${kind}/${prev.id}/`}>
+                <span class="dir">이전 글</span>
+                <span class="t">{prev.data.title}</span>
+              </a>
+            )}
+          </div>
+          <div class="right">
+            {next && (
+              <a href={`/${kind}/${next.id}/`}>
+                <span class="dir">다음 글</span>
+                <span class="t">{next.data.title}</span>
+              </a>
+            )}
+          </div>
+        </nav>
+      )
     )
   }
 </BaseLayout>
 
 <style>
   .article-header {
-    margin-bottom: 2.5rem;
+    margin-bottom: 2rem;
     padding-bottom: 1.5rem;
     border-bottom: 1px solid var(--border);
   }
@@ -92,13 +141,93 @@ const label = kind === 'posts' ? 'Posts' : 'Notes';
     margin: 0.5rem 0 0;
     font-size: 0.85rem;
   }
+
+  /* 목차 */
+  .toc {
+    margin: 0 0 2.5rem;
+    padding-left: 1rem;
+    border-left: 2px solid var(--border);
+    font-size: 0.92rem;
+  }
+  .toc summary {
+    cursor: pointer;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    list-style: none;
+  }
+  .toc summary::-webkit-details-marker {
+    display: none;
+  }
+  .toc summary::after {
+    content: ' +';
+  }
+  .toc[open] summary::after {
+    content: ' −';
+  }
+  .toc ol {
+    list-style: none;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    line-height: 1.9;
+  }
+  .toc .d3 {
+    padding-left: 1rem;
+  }
+  .toc a {
+    color: var(--text-muted);
+  }
+  .toc a:hover {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  /* 저자 박스 */
+  .author {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    margin-top: 4rem;
+    padding: 1.25rem 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .author img {
+    flex: none;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--inline-code-bg);
+  }
+  .author p {
+    margin: 0;
+    line-height: 1.5;
+  }
+  .a-name {
+    font-weight: 600;
+  }
+  .a-role {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+  }
+  .a-links {
+    display: flex;
+    gap: 0.9rem;
+    font-size: 0.85rem;
+    margin-top: 0.15rem !important;
+  }
+
+  .related {
+    margin-top: 2.5rem;
+  }
+
   .pager {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 1.5rem;
-    margin-top: 4rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--border);
+    margin-top: 2.5rem;
   }
   .pager .right {
     text-align: right;

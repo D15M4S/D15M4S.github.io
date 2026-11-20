@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
 import { formatDate } from '../utils';
 
 interface Props {
@@ -12,14 +13,45 @@ const { posts } = Astro.props;
   {
     posts.map((post) => (
       <li>
-        <a href={`/posts/${post.id}/`}>
-          <time class="meta" datetime={post.data.date.toISOString()}>
-            {formatDate(post.data.date)}
-          </time>
-          <span class="title">{post.data.title}</span>
-          <p class="desc">{post.data.description}</p>
+        <a href={`/posts/${post.id}/`} class:list={{ 'has-cover': post.data.cover }}>
+          <span class="text">
+            <time class="meta" datetime={post.data.date.toISOString()}>
+              {formatDate(post.data.date)}
+            </time>
+            <span class="title">{post.data.title}</span>
+            <span class="desc">{post.data.description}</span>
+          </span>
+          {post.data.cover && (
+            <Image class="thumb" src={post.data.cover} alt="" width={176} height={120} />
+          )}
         </a>
       </li>
     ))
   }
 </ul>
+
+<style>
+  a {
+    display: block;
+  }
+  a.has-cover {
+    display: grid;
+    grid-template-columns: 1fr 88px;
+    gap: 1.25rem;
+    align-items: center;
+  }
+  .text {
+    display: block;
+    min-width: 0;
+  }
+  .desc {
+    display: block;
+  }
+  .thumb {
+    width: 88px;
+    height: 60px;
+    object-fit: cover;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+  }
+</style>

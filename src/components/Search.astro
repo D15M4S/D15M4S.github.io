@@ -1,0 +1,230 @@
+---
+// Pagefind 정적 검색 모달. 인덱스는 `npm run build`에서 dist/pagefind/에 생긴다.
+---
+
+<dialog id="search-dialog" aria-label="검색">
+  <div class="panel">
+    <div class="field">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+      <input id="search-input" type="search" placeholder="글 검색" autocomplete="off" spellcheck="false" />
+      <kbd>Esc</kbd>
+    </div>
+    <p id="search-status" class="status" aria-live="polite"></p>
+    <ul id="search-results" class="results"></ul>
+  </div>
+</dialog>
+
+<script>
+  type PagefindResult = { url: string; excerpt: string; meta: { title?: string; kind?: string } };
+  type Pagefind = {
+    init: () => Promise<void>;
+    debouncedSearch: (
+      q: string,
+      opts?: object,
+      ms?: number,
+    ) => Promise<{ results: { data: () => Promise<PagefindResult> }[] } | null>;
+  };
+
+  const dialog = document.getElementById('search-dialog') as HTMLDialogElement;
+  const input = document.getElementById('search-input') as HTMLInputElement;
+  const list = document.getElementById('search-results') as HTMLUListElement;
+  const status = document.getElementById('search-status') as HTMLParagraphElement;
+
+  let pagefind: Pagefind | null = null;
+  let failed = false;
+
+  async function load() {
+    if (pagefind || failed) return pagefind;
+    try {
+      const url = '/pagefind/pagefind.js';
+      pagefind = (await import(/* @vite-ignore */ url)) as Pagefind;
+      await pagefind.init();
+    } catch {
+      failed = true;
+      status.textContent =
+        '검색 인덱스가 없습니다. npm run build 후 npm run preview에서 검색할 수 있습니다.';
+    }
+    return pagefind;
+  }
+
+  function open() {
+    if (dialog.open) return;
+    dialog.showModal();
+    input.focus();
+    input.select();
+    load();
+  }
+
+  document.querySelectorAll('[data-search-open]').forEach((b) => b.addEventListener('click', open));
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (dialog.open) dialog.close();
+      else open();
+    }
+  });
+  // 패널 밖(배경)을 누르면 닫는다.
+  dialog.addEventListener('click', (e) => {
+    if (e.target === dialog) dialog.close();
+  });
+
+  const ESC: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
+  const escape = (s: string) => s.replace(/[&<>"]/g, (c) => ESC[c]);
+
+  async function run(q: string) {
+    const pf = await load();
+    if (!pf) return;
+    if (!q) {
+      list.innerHTML = '';
+      status.textContent = '';
+      return;
+    }
+    const search = await pf.debouncedSearch(q, {}, 150);
+    if (!search) return; // 더 새로운 검색으로 대체됨
+    const data = await Promise.all(search.results.slice(0, 8).map((r) => r.data()));
+    status.textContent = data.length ? '' : '결과가 없습니다.';
+    // excerpt는 우리 사이트 인덱스에서 온 HTML(<mark> 포함)이다.
+    list.innerHTML = data
+      .map(
+        (d) =>
+          `<li><a href="${escape(d.url)}"><span class="r-top"><span class="r-kind">${escape(d.meta.kind ?? '')}</span>` +
+          `<span class="r-title">${escape(d.meta.title ?? d.url)}</span></span>` +
+          `<span class="r-excerpt">${d.excerpt}</span></a></li>`,
+      )
+      .join('');
+  }
+
+  input.addEventListener('input', () => run(input.value.trim()));
+
+  // 확인용: /?q=검색어 로 열면 모달을 열고 검색한다.
+  const initial = new URLSearchParams(location.search).get('q');
+  if (initial) {
+    open();
+    input.value = initial;
+    run(initial);
+  }
+
+  // 방향키로 결과 사이를 이동한다.
+  dialog.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'Enter') return;
+    const links = [...list.querySelectorAll('a')];
+    if (!links.length) return;
+    const i = links.indexOf(document.activeElement as HTMLAnchorElement);
+    if (e.key === 'Enter') {
+      if (document.activeElement === input) links[0].click();
+      return;
+    }
+    e.preventDefault();
+    if (e.key === 'ArrowDown') (links[i + 1] ?? links[0]).focus();
+    else if (i <= 0) input.focus();
+    else links[i - 1].focus();
+  });
+</script>
+
+<style>
+  dialog {
+    width: min(600px, calc(100vw - 32px));
+    max-height: min(70vh, 560px);
+    margin: 12vh auto 0;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+    overflow: hidden;
+  }
+  dialog::backdrop {
+    background: rgba(0, 0, 0, 0.35);
+  }
+  .panel {
+    display: flex;
+    flex-direction: column;
+    max-height: inherit;
+  }
+  .field {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0 1rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-muted);
+  }
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 52px;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: 1rem;
+  }
+  input::-webkit-search-cancel-button {
+    display: none;
+  }
+  kbd {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.05rem 0.35rem;
+  }
+  .status {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+  .status:not(:empty) {
+    padding: 0.9rem 1rem;
+  }
+  .results {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+  }
+  .results:not(:empty) {
+    padding: 0.25rem 0;
+  }
+  .results :global(a) {
+    display: block;
+    padding: 0.65rem 1rem;
+    color: var(--text);
+    outline: 0;
+  }
+  .results :global(a:hover),
+  .results :global(a:focus) {
+    text-decoration: none;
+    background: var(--inline-code-bg);
+  }
+  .results :global(a:focus .r-title) {
+    color: var(--accent);
+  }
+  .results :global(.r-top) {
+    display: flex;
+    gap: 0.6rem;
+    align-items: baseline;
+  }
+  .results :global(.r-kind) {
+    flex: none;
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+  }
+  .results :global(.r-title) {
+    font-weight: 600;
+  }
+  .results :global(.r-excerpt) {
+    display: block;
+    margin-top: 0.15rem;
+    font-size: 0.88rem;
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+  .results :global(mark) {
+    background: none;
+    color: var(--accent);
+    font-weight: 600;
+  }
+</style>

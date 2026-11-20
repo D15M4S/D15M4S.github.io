@@ -1,0 +1,98 @@
+---
+// scripts/make-ascii.py가 만든 정적 ASCII 아트. HTML에는 최종 텍스트가 들어가고,
+// JS가 켜져 있으면 처음 한 번 "토큰 스트리밍" 처럼 디코딩되며 나타난다.
+import art from '../data/ascii.txt?raw';
+---
+
+<div class="ascii-wrap" aria-hidden="true">
+  <pre class="ascii" id="ascii-art">{art.replace(/\n+$/, '')}</pre>
+</div>
+
+<script is:inline>
+  (function () {
+    var el = document.getElementById('ascii-art');
+    if (!el) return;
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) return;
+
+    var finalText = el.textContent;
+    var chars = finalText.split('');
+    var GLYPHS = '01<>/\\{}[]()=+*#%$&?!;:';
+    var lines = finalText.split('\n').length;
+    var total = 1900; // ms
+    var spread = 1300; // 위에서 아래로 내려오는 시간
+    var scramble = 420; // 확정 전 무작위 문자로 깜빡이는 시간
+
+    // 문자마다 확정 시각을 정한다: 줄 위치 + 약간의 흔들림.
+    var row = 0;
+    var reveal = chars.map(function (c) {
+      if (c === '\n') {
+        row++;
+        return 0;
+      }
+      return scramble + (row / lines) * spread + Math.random() * (total - spread - scramble);
+    });
+
+    var start = performance.now();
+    function frame() {
+      var t = performance.now() - start;
+      var out = '';
+      for (var i = 0; i < chars.length; i++) {
+        var c = chars[i];
+        if (c === ' ' || c === '\n' || t >= reveal[i]) out += c;
+        else if (t >= reveal[i] - scramble) out += GLYPHS[(Math.random() * GLYPHS.length) | 0];
+        else out += ' ';
+      }
+      el.textContent = out;
+      if (t < total) setTimeout(frame, 40);
+      else {
+        el.textContent = finalText;
+        el.classList.add('done');
+      }
+    }
+    frame();
+  })();
+</script>
+
+<style>
+  .ascii-wrap {
+    flex: none;
+    max-width: 100%;
+    overflow: hidden;
+  }
+  .ascii {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    overflow: visible;
+    /* 52자 기준. 좁은 화면에서는 폭에 맞춰 글자를 줄인다. */
+    font-size: min(8px, calc((100vw - 40px) / 32));
+    line-height: 1.05;
+    letter-spacing: 0;
+    color: var(--text-muted);
+    white-space: pre;
+    user-select: none;
+  }
+  /* 끝난 뒤 은은한 커서 하나. 몇 번 깜빡이고 멈춘다. */
+  .ascii.done::after {
+    content: '_';
+    color: var(--text-muted);
+    animation: blink 1.1s steps(1) 6;
+    opacity: 0;
+  }
+  @keyframes blink {
+    0% {
+      opacity: 0.8;
+    }
+    50% {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ascii.done::after {
+      display: none;
+    }
+  }
+</style>

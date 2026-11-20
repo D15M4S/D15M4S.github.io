@@ -1,0 +1,91 @@
+---
+import type { Book } from '../data/books';
+
+interface Props {
+  books: Book[];
+}
+const { books } = Astro.props;
+// 표지가 있는 책은 표지만 작게, 없는 책은 제목·저자 텍스트로 보여 준다.
+const withCover = books.filter((b) => b.cover);
+const textOnly = books.filter((b) => !b.cover);
+const hrefOf = (b: Book) => (b.post ? `/${b.post}/` : b.link);
+---
+
+{
+  withCover.length > 0 && (
+    <ul class="covers">
+      {withCover.map((b) => {
+        const href = hrefOf(b);
+        const img = <img src={b.cover} alt={`${b.title} — ${b.author}`} loading="lazy" />;
+        return <li title={`${b.title} — ${b.author}`}>{href ? <a href={href}>{img}</a> : img}</li>;
+      })}
+    </ul>
+  )
+}
+{
+  textOnly.length > 0 && (
+    <ul class="books">
+      {textOnly.map((b) => {
+        const href = hrefOf(b);
+        return (
+          <li>
+            <span class="b-title">{href ? <a href={href}>{b.title}</a> : b.title}</span>
+            <span class="b-author"> · {b.author}</span>
+            {b.finished && <span class="b-date"> · {b.finished}</span>}
+            {b.note && <p class="b-note">{b.note}</p>}
+          </li>
+        );
+      })}
+    </ul>
+  )
+}
+
+<style>
+  .covers {
+    list-style: none;
+    margin: 0 0 1.25rem;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+  }
+  .covers li {
+    width: 84px;
+  }
+  .covers img {
+    display: block;
+    width: 84px;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+  }
+  .covers a:hover img {
+    border-color: var(--accent);
+  }
+  .books {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .books li {
+    padding: 0.4rem 0;
+  }
+  .b-title a {
+    color: var(--text);
+  }
+  .b-title a:hover {
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .b-author,
+  .b-date {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+  .b-note {
+    margin: 0.1rem 0 0;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+</style>

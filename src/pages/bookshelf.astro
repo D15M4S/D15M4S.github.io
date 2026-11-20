@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BookList from '../components/BookList.astro';
+import { books } from '../data/books';
+
+const reading = books.filter((b) => b.status === 'reading');
+const read = books
+  .filter((b) => b.status === 'read')
+  .sort((a, b) => (b.finished ?? '').localeCompare(a.finished ?? ''));
+---
+
+<BaseLayout title="Bookshelf" description="읽고 있는 책과 읽은 책">
+  <h1>Bookshelf</h1>
+  {
+    books.length === 0 ? (
+      <p class="muted">준비 중입니다.</p>
+    ) : (
+      <>
+        <p class="muted lead">읽고 있는 책과 읽은 책입니다.</p>
+        {reading.length > 0 && (
+          <section>
+            <h2 class="section-title">Reading</h2>
+            <BookList books={reading} />
+          </section>
+        )}
+        {read.length > 0 && (
+          <section>
+            <h2 class="section-title">Read</h2>
+            <BookList books={read} />
+          </section>
+        )}
+      </>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .lead {
+    margin: 0 0 2.5rem;
+  }
+  section + section {
+    margin-top: 2.5rem;
+  }
+</style>

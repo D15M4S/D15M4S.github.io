@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TimelineList from '../components/TimelineList.astro';
+import { getTimeline, type TimelineItem } from '../utils';
+
+const items = await getTimeline();
+const years = new Map<string, TimelineItem[]>();
+for (const item of items) {
+  const y = item.date.slice(0, 4);
+  years.set(y, [...(years.get(y) ?? []), item]);
+}
+---
+
+<BaseLayout title="Timeline" description="글, 공부 기록, 자격증, 오픈소스, 경력을 한 줄씩 시간순으로">
+  <h1>Timeline</h1>
+  <p class="muted lead">글과 공부 기록, 그리고 그 밖의 활동을 시간순으로 모았습니다.</p>
+  {
+    [...years].map(([year, list]) => (
+      <section class="year">
+        <h2>{year}</h2>
+        <TimelineList items={list} />
+      </section>
+    ))
+  }
+</BaseLayout>
+
+<style>
+  .lead {
+    margin: 0 0 2.5rem;
+  }
+  .year + .year {
+    margin-top: 2.25rem;
+  }
+  .year h2 {
+    font-size: 1.05rem;
+    font-variant-numeric: tabular-nums;
+    margin: 0 0 0.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+</style>

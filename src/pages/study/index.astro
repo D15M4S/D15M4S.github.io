@@ -2,19 +2,19 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getPublished, formatDate } from '../../utils';
 
-const notes = await getPublished('notes');
+const entries = await getPublished('study');
 ---
 
-<BaseLayout title="Notes" description="공부하며 남기는 짧은 기록">
-  <h1>Notes</h1>
+<BaseLayout title="Study" description="공부하며 남기는 짧은 기록">
+  <h1>Study</h1>
   <p class="muted lead">공부하며 남기는 짧은 기록입니다. 정리가 덜 된 글도 있습니다.</p>
   {
-    notes.length > 0 ? (
+    entries.length > 0 ? (
       <ul class="compact-list">
-        {notes.map((note) => (
+        {entries.map((e) => (
           <li>
-            <time datetime={note.data.date.toISOString()}>{formatDate(note.data.date)}</time>
-            <a href={`/notes/${note.id}/`}>{note.data.title}</a>
+            <time datetime={e.data.date.toISOString()}>{formatDate(e.data.date)}</time>
+            <a href={`/study/${e.id}/`}>{e.data.title}</a>
           </li>
         ))}
       </ul>

@@ -18,7 +18,7 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --accent: #f08080;
+    --accent: #f47067;
     --bg: #161616;
     --text: #e4e4e4;
     --text-muted: #9a9a9a;
@@ -29,7 +29,7 @@
   }
 }
 :root[data-theme='dark'] {
-  --accent: #f08080;
+  --accent: #f47067;
   --bg: #161616;
   --text: #e4e4e4;
   --text-muted: #9a9a9a;
@@ -230,7 +230,7 @@ pre {
   line-height: 1.65;
 }
 
-/* 촘촘한 목록 (notes, tags) */
+/* 촘촘한 목록 (study, tags, timeline) */
 .compact-list {
   list-style: none;
   padding: 0;
@@ -250,7 +250,9 @@ pre {
   font-variant-numeric: tabular-nums;
 }
 .compact-list .kind {
-  width: 2.8rem;
+  width: 3.6rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
 }
 .compact-list a {
   color: var(--text);
@@ -258,4 +260,61 @@ pre {
 }
 .compact-list a:hover {
   color: var(--accent);
+}
+
+/* ---- Footnotes (GFM) ---- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.prose sup a[data-footnote-ref] {
+  text-decoration: none;
+  font-size: 0.8em;
+  padding: 0 0.1em;
+}
+.prose sup a[data-footnote-ref]::before {
+  content: '[';
+}
+.prose sup a[data-footnote-ref]::after {
+  content: ']';
+}
+.prose .footnotes {
+  margin-top: 3rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+.prose .footnotes ol {
+  padding-left: 1.2rem;
+}
+.prose .footnotes p {
+  margin: 0 0 0.4rem;
+}
+.prose [data-footnote-backref] {
+  text-decoration: none;
+  font-family: var(--font-mono);
+  font-variant-emoji: text;
+}
+
+/* ---- Section header (홈) ---- */
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  margin: 0 0 1rem;
+}
+.section-head .section-title {
+  margin: 0;
+}
+.section-head a {
+  font-size: 0.85rem;
 }

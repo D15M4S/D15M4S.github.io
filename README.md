@@ -7,8 +7,8 @@ JongBeom Park(박종범)의 기술 블로그. Astro 5로 만들고 GitHub Pages(
 ```sh
 npm install
 npm run dev      # http://localhost:4321
-npm run build    # dist/ 에 정적 파일 생성
-npm run preview  # 빌드 결과 미리보기
+npm run build    # dist/ 에 정적 파일 생성 + Pagefind 검색 인덱스(dist/pagefind)
+npm run preview  # 빌드 결과 미리보기 (검색은 여기서만 동작)
 ```
 
 ## 글 쓰기
@@ -18,7 +18,7 @@ npm run preview  # 빌드 결과 미리보기
 | 종류 | 폴더 | 용도 | 노출 |
 | --- | --- | --- | --- |
 | Posts | `src/content/posts/` | 정리한 글 | 홈, `/posts`, RSS |
-| Notes | `src/content/notes/` | 공부 기록, 짧은 글 | `/notes` |
+| Study | `src/content/study/` | 공부 기록, 짧은 글 | 홈, `/study` |
 
 1. 해당 폴더에 `.md`(또는 `.mdx`) 파일을 만든다. 파일 이름이 URL이 된다. 예: `src/content/posts/vllm-benchmark.md` → `/posts/vllm-benchmark/`
 2. 파일 맨 위에 frontmatter를 쓴다. `_template.md`를 복사하면 편하다.
@@ -31,6 +31,7 @@ date: 2026-11-20
 updated: 2026-11-25   # 선택
 tags: ['vllm', 'serving']
 draft: false          # 생략하면 false
+cover: ./images/cover.png  # 선택. 목록에 작은 썸네일로 보인다(md 파일 기준 상대 경로)
 ---
 ```
 
@@ -39,6 +40,35 @@ draft: false          # 생략하면 false
 ### draft
 
 `draft: true`인 글은 빌드에 들어가지 않는다(목록, 글 페이지, RSS, 태그, sitemap 모두 제외). 쓰는 중인 글은 `draft: true`로 두고, 공개할 때 지우거나 `false`로 바꾼다.
+
+### 목차와 각주
+
+본문에 `##`, `###` 제목이 3개 이상이면 글 위에 목차가 자동으로 생긴다.
+각주는 GFM 문법을 쓴다: 본문에 `[^1]`, 글 끝에 `[^1]: 설명`.
+
+## Timeline 활동 추가
+
+글(Posts, Study)은 자동으로 Timeline에 들어간다. 자격증, 오픈소스, 경력, 논문 같은 활동은
+`src/data/activities.ts` 배열에 한 줄씩 추가한다.
+
+```ts
+{ date: '2026.12', kind: 'PAPER', title: '논문 제목', detail: '학회/저널', href: 'https://...' },
+```
+
+`kind`는 `OSS`, `CERT`, `CAREER`, `PAPER`, `SITE` 중 하나다.
+
+## Bookshelf
+
+`src/data/books.ts` 배열에 책을 추가한다. 배열이 비어 있으면 Bookshelf 메뉴와 홈 섹션이 나오지 않는다.
+`status: 'read'`이고 `finished`가 있으면 Timeline에 BOOK으로 들어간다.
+
+## 홈 ASCII 아트
+
+홈의 ASCII 초상은 `src/data/ascii.txt` 정적 파일이다. 원본 그림을 바꾸면 다시 만든다(Python, Pillow 필요).
+
+```sh
+python scripts/make-ascii.py [원본 이미지] [폭]
+```
 
 ## 배포
 
