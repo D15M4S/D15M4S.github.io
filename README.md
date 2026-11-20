@@ -118,13 +118,19 @@ import Benchmark from '../../components/Benchmark.astro';
 
 홈 오른쪽의 ASCII 아트는 두 가지이고, 둘 다 수식으로 직접 그린다(라이브러리 없음, 48열×28행).
 
-- `tensor`(기본, `src/lib/tensor.ts`): 회전하는 3차 텐서(4×4×4 큐브 격자). 층이 차례로 밝아지며 forward pass를 나타낸다.
-  마우스나 터치로 끌면 돌아가고, 놓으면 천천히 자동 회전으로 돌아온다.
-- `tree`(`src/lib/tree.ts`): 겨울 트리. 방문자 브라우저 날짜가 12월 1일~1월 6일이면 tensor 대신 보인다.
-  전구가 깜빡이고 눈이 내리고 별이 반짝인다.
+- `tensor`(기본, `src/lib/tensor.ts`): 회전하는 3차 텐서(3×3×3 큐브 격자, 모서리는 선 글자). 층이 차례로 밝아지며 forward pass를 나타낸다.
+- `tree`(겨울, `src/lib/tree.ts`): 회전하는 3D 트리. 세 단의 원뿔 표면을 점으로 뽑아 z-buffer와 법선 명암으로 그린다.
+  전구와 가랜드는 트리와 함께 돌고 뒤로 가면 가려진다. 꼭대기 별은 정면에서 반짝인다.
 
-첫 프레임은 빌드 때 HTML에 들어간다. 화면 밖에 있거나 탭이 숨겨지면 멈추고, `prefers-reduced-motion`이면 멈춘 그림만 보인다.
-확인할 때는 주소에 `?season=winter`(트리) 또는 `?season=off`(텐서)를 붙인다. 컴포넌트는 `src/components/AsciiHero.astro`이다.
+두 그림 모두 마우스나 터치로 끌면 돌아가고, 놓으면 천천히 자동 회전으로 돌아온다. 첫 프레임은 빌드 때 HTML에 들어간다.
+화면 밖에 있거나 탭이 숨겨지면 멈추고, `prefers-reduced-motion`이면 멈춘 그림만 보인다. 컴포넌트는 `src/components/AsciiHero.astro`이다.
+
+### 겨울 시즌
+
+방문자 브라우저 날짜가 12월 1일~1월 6일이면 겨울 시즌이다(`<html data-season="winter">`, `BaseLayout.astro`의 head 스크립트가 정한다).
+겨울에는 홈의 ASCII가 트리로 바뀌고, 헤더와 히어로 뒤 전폭으로 ASCII 눈이 내린다(`src/components/SnowBackdrop.astro`, 캔버스).
+눈 배경은 홈에만 있다. 시즌 밖에는 눈이 없고 텐서가 보인다.
+확인할 때는 주소에 `?season=winter`(겨울) 또는 `?season=off`(시즌 밖)를 붙인다.
 
 ## 커버와 OG 이미지
 
