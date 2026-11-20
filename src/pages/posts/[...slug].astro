@@ -1,17 +1,10 @@
 ---
 import { render } from 'astro:content';
 import ArticleLayout from '../../layouts/ArticleLayout.astro';
-import { getPublished, getRelated } from '../../utils';
+import { articlePaths } from '../../utils';
 
 export async function getStaticPaths() {
-  const entries = await getPublished('posts');
-  return Promise.all(
-    entries.map(async (entry, i) => ({
-      params: { slug: entry.id },
-      // 최신순 정렬이므로 i+1이 더 오래된(이전) 글이다.
-      props: { entry, prev: entries[i + 1], next: entries[i - 1], related: await getRelated(entry) },
-    })),
-  );
+  return articlePaths('posts');
 }
 
 const { entry, prev, next, related } = Astro.props;

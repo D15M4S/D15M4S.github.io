@@ -70,10 +70,14 @@ export async function getRelated(entry: Entry, limit = 3): Promise<Entry[]> {
     .map((x) => x.e);
 }
 
-const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-
-/** 메타 줄용 날짜. 예: NOV 20, 2026 (withYear=false면 NOV 20) */
-export function metaDate(date: Date, withYear = true) {
-  const s = `${MONTHS[date.getMonth()]} ${date.getDate()}`;
-  return withYear ? `${s}, ${date.getFullYear()}` : s;
+/** 글 상세 페이지(posts, study의 [...slug].astro)가 쓰는 getStaticPaths. 글마다 이전·다음 글과 관련 글을 붙인다. */
+export async function articlePaths<K extends Kind>(kind: K) {
+  const entries = await getPublished(kind);
+  return Promise.all(
+    entries.map(async (entry, i) => ({
+      params: { slug: entry.id },
+      // 최신순 정렬이므로 i+1이 더 오래된(이전) 글이다.
+      props: { entry, prev: entries[i + 1], next: entries[i - 1], related: await getRelated(entry) },
+    })),
+  );
 }
