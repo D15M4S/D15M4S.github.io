@@ -83,11 +83,11 @@ const PRETENDARD =
           if (q === 'dark' || q === 'light') t = q;
           if (t !== 'dark') t = 'light';
           root.setAttribute('data-theme', t);
-          // 시즌: 방문자 날짜가 12월 1일~1월 6일이면 겨울(트리와 눈). ?season=winter|off 로 강제할 수 있다.
+          // 시즌: 방문자 날짜가 11월 15일~1월 6일이면 겨울(트리와 눈). ?season=winter|off 로 강제할 수 있다.
           var s = params.get('season');
           var d = new Date();
           var m = d.getMonth() + 1;
-          if (s === 'winter' || (s !== 'off' && (m === 12 || (m === 1 && d.getDate() <= 6)))) {
+          if (s === 'winter' || (s !== 'off' && (m === 12 || (m === 11 && d.getDate() >= 15) || (m === 1 && d.getDate() <= 6)))) {
             root.setAttribute('data-season', 'winter');
           } else {
             root.removeAttribute('data-season');

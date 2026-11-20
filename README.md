@@ -127,7 +127,7 @@ import Benchmark from '../../components/Benchmark.astro';
 
 ### 겨울 시즌
 
-방문자 브라우저 날짜가 12월 1일~1월 6일이면 겨울 시즌이다(`<html data-season="winter">`, `BaseLayout.astro`의 head 스크립트가 정한다).
+방문자 브라우저 날짜가 11월 15일~1월 6일이면 겨울 시즌이다(`<html data-season="winter">`, `BaseLayout.astro`의 head 스크립트가 정한다).
 겨울에는 홈의 ASCII가 트리로 바뀌고, 헤더와 히어로 뒤 전폭으로 ASCII 눈이 내린다(`src/components/SnowBackdrop.astro`, 캔버스).
 눈 배경은 홈에만 있다. 시즌 밖에는 눈이 없고 텐서가 보인다.
 확인할 때는 주소에 `?season=winter`(겨울) 또는 `?season=off`(시즌 밖)를 붙인다.
