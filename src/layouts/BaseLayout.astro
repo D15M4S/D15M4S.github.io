@@ -73,7 +73,7 @@ const PRETENDARD =
         function apply() {
           var root = document.documentElement;
           var params = new URLSearchParams(location.search);
-          // 테마: 기본은 라이트이고 시스템 설정은 보지 않는다. 사용자가 토글로 고른 값만 따른다.
+          // 테마: 기본은 다크이고 시스템 설정은 보지 않는다. 사용자가 토글로 고른 값만 따른다.
           var t = null;
           try {
             t = localStorage.getItem('theme');
@@ -81,7 +81,7 @@ const PRETENDARD =
           // ?theme=dark 로 열면 저장하지 않고 그 테마로 본다(공유·확인용).
           var q = params.get('theme');
           if (q === 'dark' || q === 'light') t = q;
-          if (t !== 'dark') t = 'light';
+          if (t !== 'light') t = 'dark';
           root.setAttribute('data-theme', t);
           // 시즌: 방문자 날짜가 11월 15일~1월 6일이면 겨울(트리와 눈). ?season=winter|off 로 강제할 수 있다.
           var s = params.get('season');
