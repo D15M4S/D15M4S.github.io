@@ -1,0 +1,95 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { AUTHOR, ROLE, LINKS } from '../consts';
+---
+
+<BaseLayout title="About" description={`${AUTHOR} — ${ROLE}`}>
+  <h1>{AUTHOR}</h1>
+  <p class="muted role">{ROLE}</p>
+
+  <div class="prose">
+    <h2>Work</h2>
+    <dl class="rows">
+      <dt>2024.12 –</dt>
+      <dd>ezCaretech AI Team, AI Platform Engineer</dd>
+    </dl>
+    <p>
+      관심 분야는 LLM Serving, Inference Infra, Agent Workload입니다. 지금은 vLLM으로 local LLM
+      serving 벤치마크를 하고 있습니다.
+    </p>
+
+    <h2>Open Source</h2>
+    <dl class="rows">
+      <dt>2025.07</dt>
+      <dd>
+        huggingface/transformers 한국어 문서 번역 —
+        <a href="https://github.com/huggingface/transformers/pull/39552">PR #39552</a> (merged)
+      </dd>
+    </dl>
+
+    <h2>Certifications</h2>
+    <dl class="rows">
+      <dt>2026.09</dt>
+      <dd>OPIc IH</dd>
+      <dt>2026.07</dt>
+      <dd>빅데이터분석기사 (Bigdata Analysis Engineer)</dd>
+      <dt>2026.06</dt>
+      <dd>AICE Associate</dd>
+      <dt>2026.05</dt>
+      <dd>
+        CKA (Certified Kubernetes Administrator), 유효기간 2028.05 —
+        <a href="https://www.credly.com/badges/29458e4e-3319-45d6-bcc9-c375d8b284b3/public_url">Credly</a>
+      </dd>
+      <dt>2024.09</dt>
+      <dd>SQLD</dd>
+      <dt>2024.04</dt>
+      <dd>정보처리기사</dd>
+    </dl>
+
+    <h2>Education</h2>
+    <p>한성대학교 컴퓨터공학부 빅데이터트랙</p>
+
+    <h2>Contact</h2>
+    <dl class="rows">
+      <dt>GitHub</dt>
+      <dd><a href={LINKS.github}>github.com/D15M4S</a></dd>
+      <dt>LinkedIn</dt>
+      <dd><a href={LINKS.linkedin}>linkedin.com/in/dismas5184</a></dd>
+      <dt>Email</dt>
+      <dd><a href={LINKS.email}>dismas5184@gmail.com</a></dd>
+      <dt>ORCID</dt>
+      <dd><a href={LINKS.orcid}>0009-0008-8295-3740</a></dd>
+    </dl>
+  </div>
+</BaseLayout>
+
+<style>
+  .role {
+    margin: 0 0 2rem;
+  }
+  .rows {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    gap: 0.35rem 1rem;
+    margin: 0 0 1.2rem;
+  }
+  .rows dt {
+    color: var(--text-muted);
+    font-size: 0.92rem;
+    font-variant-numeric: tabular-nums;
+    padding-top: 0.1rem;
+  }
+  .rows dd {
+    margin: 0;
+    min-width: 0;
+  }
+  @media (max-width: 480px) {
+    .rows {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    .rows dd {
+      margin-bottom: 0.6rem;
+    }
+  }
+</style>

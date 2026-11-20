@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostList from '../../components/PostList.astro';
+import { getPublished } from '../../utils';
+
+const posts = await getPublished('posts');
+---
+
+<BaseLayout title="Posts" description="정리한 기술 글 목록">
+  <h1>Posts</h1>
+  <p class="muted lead">정리해서 쓴 기술 글입니다.</p>
+  {posts.length > 0 ? <PostList posts={posts} /> : <p class="muted">아직 글이 없습니다.</p>}
+</BaseLayout>
+
+<style>
+  .lead {
+    margin: 0 0 2.5rem;
+  }
+</style>

@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostList from '../components/PostList.astro';
+import { getPublished } from '../utils';
+import { AUTHOR, ROLE, LINKS } from '../consts';
+
+const posts = (await getPublished('posts')).slice(0, 8);
+---
+
+<BaseLayout>
+  <section class="intro">
+    <h1>{AUTHOR}</h1>
+    <p class="role">{ROLE}</p>
+    <p class="bio">
+      LLM 서빙과 추론 인프라를 다룹니다. 이 블로그에는 작업하며 정리한 글과 공부 기록을 남깁니다.
+    </p>
+    <p class="links">
+      <a href={LINKS.github}>GitHub</a>
+      <a href={LINKS.linkedin}>LinkedIn</a>
+      <a href={LINKS.email}>Email</a>
+    </p>
+  </section>
+
+  <section>
+    <h2 class="section-title">Recent Posts</h2>
+    {posts.length > 0 ? <PostList posts={posts} /> : <p class="muted">아직 글이 없습니다.</p>}
+    <p class="more"><a href="/posts/">모든 글 보기</a></p>
+  </section>
+</BaseLayout>
+
+<style>
+  .intro {
+    margin-bottom: 3.5rem;
+  }
+  .intro h1 {
+    font-size: 1.6rem;
+    margin-bottom: 0.25rem;
+  }
+  .role {
+    margin: 0 0 1rem;
+    color: var(--text-muted);
+    font-size: 1rem;
+  }
+  .bio {
+    margin: 0 0 1rem;
+  }
+  .links {
+    display: flex;
+    gap: 1.25rem;
+    margin: 0;
+    font-size: 0.95rem;
+  }
+  .more {
+    margin-top: 1.5rem;
+    font-size: 0.95rem;
+  }
+</style>

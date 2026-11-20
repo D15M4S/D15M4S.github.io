@@ -1,0 +1,125 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import { formatDate, readingTime, type Entry, type Kind } from '../utils';
+
+interface Props {
+  entry: Entry;
+  kind: Kind;
+  prev?: Entry;
+  next?: Entry;
+}
+
+const { entry, kind, prev, next } = Astro.props;
+const { title, description, date, updated, tags } = entry.data;
+const minutes = readingTime(entry.body);
+const label = kind === 'posts' ? 'Posts' : 'Notes';
+---
+
+<BaseLayout title={title} description={description} type="article">
+  <article>
+    <header class="article-header">
+      <a class="back" href={`/${kind}/`}>{label}</a>
+      <h1>{title}</h1>
+      <p class="meta">
+        <time datetime={date.toISOString()}>{formatDate(date)}</time>
+        {updated && <span> · 수정 {formatDate(updated)}</span>}
+        <span> · {minutes}분</span>
+      </p>
+      {
+        tags.length > 0 && (
+          <p class="tags">
+            {tags.map((tag) => (
+              <a href={`/tags/${tag}/`}>#{tag}</a>
+            ))}
+          </p>
+        )
+      }
+    </header>
+    <div class="prose">
+      <slot />
+    </div>
+  </article>
+
+  {
+    (prev || next) && (
+      <nav class="pager" aria-label="이전/다음 글">
+        <div>
+          {prev && (
+            <a href={`/${kind}/${prev.id}/`}>
+              <span class="dir">이전 글</span>
+              <span class="t">{prev.data.title}</span>
+            </a>
+          )}
+        </div>
+        <div class="right">
+          {next && (
+            <a href={`/${kind}/${next.id}/`}>
+              <span class="dir">다음 글</span>
+              <span class="t">{next.data.title}</span>
+            </a>
+          )}
+        </div>
+      </nav>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .article-header {
+    margin-bottom: 2.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .back {
+    display: inline-block;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 0.75rem;
+  }
+  .back:hover {
+    color: var(--accent);
+  }
+  .meta {
+    margin: 0.5rem 0 0;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    margin: 0.5rem 0 0;
+    font-size: 0.85rem;
+  }
+  .pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-top: 4rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+  .pager .right {
+    text-align: right;
+  }
+  .pager a {
+    display: block;
+  }
+  .pager a:hover {
+    text-decoration: none;
+  }
+  .dir {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+  .t {
+    color: var(--text);
+    font-weight: 600;
+    line-height: 1.5;
+  }
+  .pager a:hover .t {
+    color: var(--accent);
+  }
+</style>

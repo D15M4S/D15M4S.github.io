@@ -1,0 +1,261 @@
+/* ---- Tokens: 색은 여기서만 바꾼다 ---- */
+:root {
+  --accent: #9b1c1c;
+  --bg: #ffffff;
+  --text: #1f1f1f;
+  --text-muted: #6b6b6b;
+  --border: #e6e6e6;
+  --code-bg: #f6f8fa;
+  --inline-code-bg: #f2f2f2;
+
+  --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont,
+    system-ui, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono',
+    monospace;
+  --measure: 700px;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --accent: #f08080;
+    --bg: #161616;
+    --text: #e4e4e4;
+    --text-muted: #9a9a9a;
+    --border: #2e2e2e;
+    --code-bg: #0d1117;
+    --inline-code-bg: #262626;
+    color-scheme: dark;
+  }
+}
+:root[data-theme='dark'] {
+  --accent: #f08080;
+  --bg: #161616;
+  --text: #e4e4e4;
+  --text-muted: #9a9a9a;
+  --border: #2e2e2e;
+  --code-bg: #0d1117;
+  --inline-code-bg: #262626;
+  color-scheme: dark;
+}
+
+/* ---- Base ---- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.8;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+}
+.container {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: 0 20px;
+}
+main {
+  padding: 48px 0 80px;
+  min-height: 60vh;
+}
+a {
+  color: var(--accent);
+  text-decoration: none;
+  text-underline-offset: 3px;
+}
+a:hover {
+  text-decoration: underline;
+}
+h1,
+h2,
+h3,
+h4 {
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  font-weight: 700;
+}
+h1 {
+  font-size: 1.9rem;
+  margin: 0 0 0.5rem;
+}
+hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 2.5rem 0;
+}
+img {
+  max-width: 100%;
+  height: auto;
+}
+.muted {
+  color: var(--text-muted);
+}
+.section-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin: 0 0 1rem;
+}
+
+/* ---- Prose (글 본문) ---- */
+.prose h2 {
+  font-size: 1.4rem;
+  margin: 2.6rem 0 0.8rem;
+}
+.prose h3 {
+  font-size: 1.15rem;
+  margin: 2rem 0 0.6rem;
+}
+.prose p,
+.prose ul,
+.prose ol,
+.prose blockquote,
+.prose table {
+  margin: 0 0 1.2rem;
+}
+.prose ul,
+.prose ol {
+  padding-left: 1.4rem;
+}
+.prose li + li {
+  margin-top: 0.25rem;
+}
+.prose a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+.prose blockquote {
+  margin-left: 0;
+  padding-left: 1rem;
+  border-left: 2px solid var(--border);
+  color: var(--text-muted);
+}
+.prose table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+.prose th,
+.prose td {
+  border-bottom: 1px solid var(--border);
+  padding: 0.4rem 0.8rem;
+  text-align: left;
+}
+
+/* ---- Code ---- */
+code,
+pre,
+kbd {
+  font-family: var(--font-mono);
+}
+:not(pre) > code {
+  font-size: 0.88em;
+  background: var(--inline-code-bg);
+  padding: 0.12em 0.35em;
+  border-radius: 4px;
+}
+pre {
+  font-size: 0.86rem;
+  line-height: 1.6;
+  padding: 1rem 1.1rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  overflow-x: auto;
+  margin: 0 0 1.4rem;
+  word-break: normal;
+}
+/* Shiki dual theme: 다크일 때 --shiki-dark 값으로 바꾼다 */
+:root[data-theme='dark'] .astro-code,
+:root[data-theme='dark'] .astro-code span {
+  color: var(--shiki-dark) !important;
+  background-color: var(--shiki-dark-bg) !important;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .astro-code,
+  :root:not([data-theme='light']) .astro-code span {
+    color: var(--shiki-dark) !important;
+    background-color: var(--shiki-dark-bg) !important;
+  }
+}
+
+/* ---- Lists ---- */
+.entry-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.entry-list li {
+  padding: 1.1rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.entry-list li:first-child {
+  padding-top: 0;
+}
+.entry-list .meta {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.entry-list .title {
+  display: block;
+  font-size: 1.12rem;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.5;
+  margin: 0.15rem 0 0.2rem;
+}
+.entry-list a:hover .title {
+  color: var(--accent);
+}
+.entry-list a:hover {
+  text-decoration: none;
+}
+.entry-list .desc {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
+/* 촘촘한 목록 (notes, tags) */
+.compact-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.compact-list li {
+  display: flex;
+  gap: 1rem;
+  align-items: baseline;
+  padding: 0.35rem 0;
+}
+.compact-list time,
+.compact-list .kind {
+  flex: none;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.compact-list .kind {
+  width: 2.8rem;
+}
+.compact-list a {
+  color: var(--text);
+  min-width: 0;
+}
+.compact-list a:hover {
+  color: var(--accent);
+}
