@@ -1,6 +1,7 @@
 # D15M4S.github.io
 
-JongBeom Park(박종범)의 기술 블로그. Astro 5로 만들고 GitHub Pages(https://d15m4s.github.io)에 배포한다.
+DISMAS. JongBeom Park(박종범)의 기술 블로그이다. 사이트 이름은 DISMAS이고 화면에 보이는 사람 이름은 JongBeom Park (박종범)이다
+(`src/consts.ts`). Astro 5로 만들고 GitHub Pages(https://d15m4s.github.io)에 배포한다.
 
 ## 로컬 실행
 
@@ -82,7 +83,7 @@ const b = 2; // 강조되는 줄
 
 ### 벤치마크 표
 
-`.mdx` 글에서 `Benchmark` 컴포넌트를 쓴다. 숫자 열은 오른쪽으로 정렬되고, `best`를 준 열은 가장 좋은 값이 강조색으로 보인다.
+`.mdx` 글에서 `Benchmark` 컴포넌트를 쓴다. 숫자 열은 오른쪽으로 정렬되고, `best`를 준 열은 가장 좋은 값이 진하고 굵은 글자로 보인다.
 아래 숫자는 사용법을 보이는 자리 표시이다. 실제 측정값을 넣는다.
 
 ```mdx
@@ -163,7 +164,8 @@ OG 이미지(1200×630 PNG)는 빌드 때 글마다 만든다(`src/pages/og/[...
 ## 디자인 수정
 
 스타일은 Tailwind CSS v4 유틸리티(레이아웃·간격·반응형)와 컴포넌트 CSS(헤더, 검색, 커버, 본문 등)를 함께 쓴다.
-색과 글꼴 토큰은 `src/styles/global.css`의 `@theme`에서 바꾼다. 강조색은 `--color-accent` 하나다.
+색과 글꼴 토큰은 `src/styles/global.css`의 `@theme`에서 바꾼다. UI는 흑백이고 강조색이 없다. 위계와 상태는 명도, 굵기, 밑줄, 선으로 나타낸다
+(현재 메뉴는 굵은 글자와 밑줄, 링크는 밑줄, 포커스는 글자색 2px 링). 색을 쓰는 곳은 겨울 트리의 금색 전구와 별, 코드 블록의 문법 색뿐이다.
 다크 모드는 헤더 토글로만 켠다. 시스템이 다크 설정이어도 처음 방문은 라이트이다. `?theme=dark`를 주소에 붙이면 저장하지 않고 다크로 볼 수 있다.
 
 페이지 전환은 Astro의 `<ClientRouter />`를 쓴다. 그래서 컴포넌트의 스크립트는 `astro:page-load` 이벤트에서 다시 준비하거나
