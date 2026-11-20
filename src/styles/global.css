@@ -3,16 +3,16 @@
 /* 다크 모드는 시스템 설정이 아니라 토글(data-theme="dark") 기준이다. 기본은 라이트. */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
-/* ---- 디자인 토큰: 색과 글꼴은 여기서만 바꾼다 ---- */
+/* ---- 디자인 토큰: 색과 글꼴은 여기서만 바꾼다 ----
+   UI는 흑백이다. 강조색이 없고, 위계와 상태는 명도, 굵기, 밑줄, 선으로 나타낸다. */
 @theme static {
-  --color-accent: #9b1c1c; /* 딥 크림슨 */
   --color-bg: #ffffff;
   --color-fg: #20262d; /* 제목, 강조 본문 */
   --color-fg-2: #4a5560; /* 본문, 요약 */
   --color-fg-3: #66707a; /* 날짜, 라벨. 흰 배경과 surface 위에서 4.5:1 이상 */
   --color-line: #ececec;
   --color-surface: #f6f7f8;
-  --color-cover: #f8f3f0; /* 자동 커버 바탕: 옅은 종이색 */
+  --color-cover: #f1f2f4; /* 책 대체 표지 바탕 */
   --color-code-bg: #f6f7f8; /* 코드 블록 바탕 = surface */
   --shadow-scroll: rgb(0 0 0 / 0.13); /* 가로 스크롤 표시 그림자 */
 
@@ -22,14 +22,13 @@
 }
 
 :root[data-theme='dark'] {
-  --color-accent: #f47067;
   --color-bg: #141517;
   --color-fg: #e8e9eb;
   --color-fg-2: #b4b9bf;
   --color-fg-3: #8b929a;
   --color-line: #2a2c30;
   --color-surface: #1e2023;
-  --color-cover: #241c1c;
+  --color-cover: #202226;
   --color-code-bg: #1e2023;
   --shadow-scroll: rgb(0 0 0 / 0.55);
   color-scheme: dark;
@@ -50,9 +49,14 @@
     overflow-wrap: break-word;
     -webkit-font-smoothing: antialiased;
   }
-  /* 키보드 포커스 표시는 한 가지로 통일한다: 강조색 2px 링 */
+  /* 선택 영역: 글자색과 배경색을 뒤집는다 */
+  ::selection {
+    background: var(--color-fg);
+    color: var(--color-bg);
+  }
+  /* 키보드 포커스 표시는 한 가지로 통일한다: 글자색 2px 링 */
   :focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--color-fg);
     outline-offset: 2px;
     border-radius: 3px;
   }
@@ -104,7 +108,7 @@
     top: 12px;
   }
 
-  /* 섹션 머리: 작은 대문자 라벨 + 오른쪽 '전체 보기' 링크 */
+  /* 섹션 머리: 작은 대문자 라벨 */
   .sec-head {
     display: flex;
     justify-content: space-between;
@@ -120,19 +124,8 @@
     text-transform: uppercase;
     color: var(--color-fg-3);
   }
-  .sec-more {
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--color-fg-3);
-    transition: color 0.15s;
-  }
-  .sec-more:hover {
-    color: var(--color-accent);
-  }
 
-  /* 문장 안의 링크: 옅은 밑줄, hover하면 강조색 */
+  /* 문장 안의 링크: 옅은 밑줄, hover하면 밑줄이 진해진다 */
   .text-link {
     font-weight: 500;
     color: var(--color-fg);
@@ -140,11 +133,19 @@
     text-decoration-color: var(--color-fg-3);
     text-decoration-thickness: 1px;
     text-underline-offset: 4px;
-    transition: color 0.15s, text-decoration-color 0.15s;
+    transition: text-decoration-color 0.15s;
   }
   .text-link:hover {
-    color: var(--color-accent);
-    text-decoration-color: var(--color-accent);
+    text-decoration-color: var(--color-fg);
+  }
+
+  /* 이름 뒤의 한글 표기 "(박종범)": 이름보다 작고 옅게. 이름과는 실제 공백 한 칸으로 띄우고, 괄호 안에서는 줄이 끊기지 않는다. */
+  .name-ko {
+    white-space: nowrap;
+    font-size: 0.6em;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--color-fg-2);
   }
 
   /* 메타 줄: 모노 대문자 (NOV 20 · POST · 3 MIN) */
@@ -186,10 +187,12 @@
     min-width: 0;
     font-size: 15px;
     color: var(--color-fg);
-    transition: color 0.15s;
   }
   .line-list a:hover .t {
-    color: var(--color-accent);
+    text-decoration: underline;
+    text-decoration-color: var(--color-fg-3);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
   }
 
   /* 페이지 진입 시 살짝 떠오르며 나타난다 */
@@ -246,11 +249,10 @@
   .prose a {
     color: var(--color-fg);
     border-bottom: 1px solid var(--color-fg-3);
-    transition: color 0.15s, border-color 0.15s;
+    transition: border-color 0.15s;
   }
   .prose a:hover {
-    color: var(--color-accent);
-    border-color: var(--color-accent);
+    border-color: var(--color-fg);
   }
   .prose blockquote {
     padding-left: 1rem;
@@ -270,7 +272,7 @@
   }
   .prose :not(pre) > code {
     font-size: 0.86em;
-    color: var(--color-accent);
+    color: var(--color-fg);
     background: var(--color-surface);
     border: 1px solid var(--color-line);
     padding: 0.1em 0.35em;
@@ -279,7 +281,8 @@
   /* 각주 (GFM) */
   .prose sup a[data-footnote-ref] {
     border: 0;
-    color: var(--color-accent);
+    color: var(--color-fg);
+    font-weight: 600;
     font-size: 0.8em;
     padding: 0 0.1em;
   }
@@ -353,8 +356,8 @@
   }
   .code-copy:hover,
   .code-copy.done {
-    color: var(--color-accent);
-    border-color: var(--color-accent);
+    color: var(--color-fg);
+    border-color: var(--color-fg-3);
   }
   /* 터치 화면에는 hover가 없으므로 항상 보인다 */
   @media (hover: none) {
@@ -389,8 +392,8 @@
     width: calc(100% + 2.4rem);
     margin: 0 -1.2rem;
     padding: 0 1.2rem;
-    background: color-mix(in srgb, var(--color-accent) 9%, transparent);
-    box-shadow: inset 2px 0 0 var(--color-accent);
+    background: color-mix(in srgb, var(--color-fg) 7%, transparent);
+    box-shadow: inset 2px 0 0 var(--color-fg-3);
   }
 }
 

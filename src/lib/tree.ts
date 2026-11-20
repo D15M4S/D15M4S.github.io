@@ -215,7 +215,7 @@ export function treeFrame(yaw: number, pitch: number, t: number, boost = 0): str
     const i = visible(p.x, p.y, p.z);
     if (i < 0) return;
     const v = flicker(k * 17 + 1, t * 0.9 + k * 0.37) + boost * 0.3;
-    const hue = gold ? 'g' : 'a';
+    const hue = gold ? 'g' : 'l';
     ch[i] = v > 0.6 ? '@' : v > 0.34 ? 'O' : 'o';
     cls[i] = v > 0.34 ? hue : hue + '2';
   });

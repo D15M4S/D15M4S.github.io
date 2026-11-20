@@ -1,7 +1,10 @@
-export const SITE_TITLE = 'JongBeom Park';
+/** 사이트(블로그) 이름 */
+export const SITE_TITLE = 'DISMAS';
 export const SITE_DESCRIPTION =
   'AI Platform Engineer · LLM Serving & Inference Infra. 박종범의 기술 블로그.';
-export const AUTHOR = 'JongBeom Park (박종범)';
+/** 화면에 보이는 사람 이름은 "JongBeom Park (박종범)"이다. */
+export const AUTHOR = 'JongBeom Park';
+export const AUTHOR_KO = '박종범';
 export const ROLE = 'AI Platform Engineer · LLM Serving & Inference Infra';
 
 export const LINKS = {

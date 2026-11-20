@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PostList from '../components/PostList.astro';
 import AsciiHero from '../components/AsciiHero.astro';
 import { getWriting } from '../utils';
-import { AUTHOR, LINKS } from '../consts';
+import { AUTHOR, AUTHOR_KO, LINKS } from '../consts';
 
 // 히어로 아래에는 글 목록 하나만 둔다: Posts와 Study를 합친 최신순, 최대 10편.
 const LIMIT = 10;
@@ -20,20 +20,24 @@ const heroLinks = [
 <BaseLayout backdrop>
   <section class="hero flex items-center justify-between gap-10 pt-6 pb-4 max-md:pt-0">
     <div class="hero-text stagger max-w-[380px]">
-      <h1 class="hero-name text-[32px] tracking-[-0.035em]" style="--i:0">{AUTHOR.replace(' (박종범)', '')}</h1>
+      <h1 class="hero-name text-[32px] tracking-[-0.035em]" style="--i:0">
+        {AUTHOR}{' '}<span class="name-ko">({AUTHOR_KO})</span>
+      </h1>
       <p class="mt-1 text-[14.5px] text-fg-3" style="--i:1">
         AI Platform Engineer at
-        <a class="company" href="https://www.ezcaretech.com" target="_blank" rel="noopener">ezCaretech</a>
+        <a class="company" href="https://www.ezcaretech.com" target="_blank" rel="noopener">
+          <img src="/brands/ezcaretech.svg" alt="ezCaretech" width="90" height="14.5" />
+        </a>
       </p>
       <p class="mt-5 text-[15.5px] leading-[1.8] text-fg-2" style="--i:2">
-        LLM 서빙과 추론 인프라를 다룹니다. 이 블로그에는 작업하며 정리한 글과 공부 기록을 남깁니다.
+        LLM 서빙과 추론 인프라를 다룹니다. 작업하며 정리한 글과 공부한 기록을 남깁니다.
       </p>
       <p class="mt-5 flex flex-wrap items-center text-[13px] text-fg-3" style="--i:3">
         {
           heroLinks.map((l, i) => (
             <>
               {i > 0 && <span class="mx-2.5 inline-block size-[3px] rounded-full bg-fg-3 opacity-60" />}
-              <a href={l.href} class="transition-colors hover:text-accent">{l.label}</a>
+              <a href={l.href} class="transition-colors hover:text-fg">{l.label}</a>
             </>
           ))
         }
@@ -65,18 +69,20 @@ const heroLinks = [
 </BaseLayout>
 
 <style>
+  /* 회사 공식 워드마크. 색은 원본 그대로 둔다(브랜드 식별용).
+     높이 14.5px이면 워드마크의 소문자 높이(약 7px)가 직함 줄의 소문자 높이와 비슷하다.
+     파일에서 글자 기준선은 그림 아래쪽 끝보다 0.26px 위에 있으므로 그만큼 내려 직함 줄의 기준선에 맞춘다. */
   .company {
-    font-weight: 500;
-    color: var(--color-fg);
-    text-decoration: underline;
-    text-decoration-color: var(--color-fg-3);
-    text-decoration-thickness: 1px;
-    text-underline-offset: 3px;
-    transition: color 0.15s, text-decoration-color 0.15s;
+    transition: opacity 0.15s;
+  }
+  .company img {
+    display: inline;
+    width: auto;
+    height: 14.5px;
+    vertical-align: -0.26px;
   }
   .company:hover {
-    color: var(--color-accent);
-    text-decoration-color: var(--color-accent);
+    opacity: 0.7;
   }
 
   /* 목록 머리: 진한 선 */
@@ -102,35 +108,5 @@ const heroLinks = [
   }
   .more a:hover .ar {
     transform: translateX(3px);
-  }
-
-  /* 이름 위로 강조색 빛이 한 번 지나간다 */
-  @media (prefers-reduced-motion: no-preference) {
-    @supports (background-clip: text) or (-webkit-background-clip: text) {
-      .hero-name {
-        width: fit-content;
-        background: linear-gradient(
-            100deg,
-            var(--color-fg) 42%,
-            var(--color-accent) 50%,
-            var(--color-fg) 58%
-          )
-          100% 0 / 300% 100% no-repeat;
-        -webkit-background-clip: text;
-        background-clip: text;
-        -webkit-text-fill-color: transparent;
-        animation:
-          reveal 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both,
-          sweep 1.5s 0.45s cubic-bezier(0.3, 0.1, 0.3, 1) both;
-      }
-    }
-  }
-  @keyframes sweep {
-    from {
-      background-position: 100% 0;
-    }
-    to {
-      background-position: 0% 0;
-    }
   }
 </style>

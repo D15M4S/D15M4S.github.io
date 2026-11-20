@@ -12,7 +12,7 @@
  *     rows={[{ model: '...', ttft: 0, tps: 0 }]}
  *   />
  *
- * 숫자 열은 오른쪽으로 정렬한다. best가 있는 열은 가장 좋은 값(min 또는 max)을 강조색으로 표시한다.
+ * 숫자 열은 오른쪽으로 정렬한다. best가 있는 열은 가장 좋은 값(min 또는 max)을 진하고 굵은 글자로 표시한다.
  */
 type Cell = string | number;
 
@@ -130,7 +130,7 @@ const format = (v: Cell | undefined, c: Column) =>
     text-align: right;
   }
   td.best {
-    color: var(--color-accent);
+    color: var(--color-fg);
     font-weight: 700;
   }
   .sr {

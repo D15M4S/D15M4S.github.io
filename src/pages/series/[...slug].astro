@@ -113,7 +113,7 @@ const num = (n: number) => String(n).padStart(2, '0');
     transition: color 0.15s;
   }
   .state a:hover {
-    color: var(--color-accent);
+    color: var(--color-fg);
   }
 
   /* 편 목록: 번호 | 제목과 부제 | 날짜 */
@@ -153,7 +153,6 @@ const num = (n: number) => String(n).padStart(2, '0');
     letter-spacing: -0.022em;
     line-height: 1.45;
     color: var(--color-fg);
-    transition: color 0.15s;
   }
   .s {
     grid-column: 2;
@@ -166,7 +165,10 @@ const num = (n: number) => String(n).padStart(2, '0');
     grid-column: 1;
   }
   a.part:hover .t {
-    color: var(--color-accent);
+    text-decoration: underline;
+    text-decoration-color: var(--color-fg-3);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
   }
   .todo .t {
     font-size: 14.5px;

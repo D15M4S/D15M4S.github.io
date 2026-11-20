@@ -161,7 +161,7 @@ export function tensorFrame(yaw: number, pitch: number, phase: number, opt: Tens
         cls[i] = lit > 0.45 ? (edge ? 'a' : 'a2') : edge ? 'm' : 'd';
       } else {
         ch[i] = RAMP[Math.min(RAMP.length - 1, Math.floor(v * RAMP.length))];
-        // 색: 지금 밝아진 층은 강조색, 나머지는 면의 밝기에 따라 회색 두 단계
+        // 색: 지금 밝아진 층은 가장 진하고 굵은 글자, 나머지는 면의 밝기에 따라 회색 두 단계
         cls[i] = lit > 0.45 ? 'a' : tone >= 0.42 ? 'm' : 'd';
       }
     }

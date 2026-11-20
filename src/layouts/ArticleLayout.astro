@@ -4,7 +4,7 @@ import BaseLayout from './BaseLayout.astro';
 import Cover from '../components/Cover.astro';
 import { formatDate, readingTime, kindLabel, categoryLabel, getWriting, seriesEntries, type Entry, type Kind } from '../utils';
 import { CATEGORIES, SERIES } from '../data/taxonomy';
-import { ROLE, LINKS, SITE_TITLE } from '../consts';
+import { ROLE, LINKS, AUTHOR } from '../consts';
 
 interface Props {
   entry: Entry;
@@ -43,12 +43,12 @@ const hasToc = toc.length >= 3;
       <header class="reveal">
         <h1 class="mt-2 text-[32px] leading-tight tracking-[-0.03em] max-md:text-[26px]">{title}</h1>
         <p class="mt-2.5 flex flex-wrap items-center gap-x-2 text-[12.5px] text-fg-3" data-pagefind-ignore>
-          <a href={`/category/${category}/`} class="transition-colors hover:text-accent">{CATEGORIES[category].name}</a>
+          <a href={`/category/${category}/`} class="transition-colors hover:text-fg">{CATEGORIES[category].name}</a>
           <span>· Written on {formatDate(date)}</span>
           {updated && <span>· Updated {formatDate(updated)}</span>}
           <span>· {minutes} min read</span>
           {tags.map((tag) => (
-            <a href={`/tags/${tag}/`} class="transition-colors hover:text-accent">#{tag}</a>
+            <a href={`/tags/${tag}/`} class="transition-colors hover:text-fg">#{tag}</a>
           ))}
         </p>
       </header>
@@ -147,7 +147,7 @@ const hasToc = toc.length >= 3;
           {seriesPrev && (
             <a href={`/${seriesPrev.collection}/${seriesPrev.id}/`} class="group block">
               <span class="meta-line block">Previous · Part {partIndex}</span>
-              <span class="mt-1 block font-semibold transition-colors group-hover:text-accent">{seriesPrev.data.title}</span>
+              <span class="mt-1 block font-semibold group-hover:underline decoration-fg-3 decoration-1 underline-offset-4">{seriesPrev.data.title}</span>
             </a>
           )}
         </div>
@@ -155,7 +155,7 @@ const hasToc = toc.length >= 3;
           {seriesNext && (
             <a href={`/${seriesNext.collection}/${seriesNext.id}/`} class="group block">
               <span class="meta-line block">Next · Part {partIndex + 2}</span>
-              <span class="mt-1 block font-semibold transition-colors group-hover:text-accent">{seriesNext.data.title}</span>
+              <span class="mt-1 block font-semibold group-hover:underline decoration-fg-3 decoration-1 underline-offset-4">{seriesNext.data.title}</span>
             </a>
           )}
         </div>
@@ -166,11 +166,11 @@ const hasToc = toc.length >= 3;
   <aside class="mt-16 flex items-center gap-4 rounded-xl border border-line p-5" aria-label="저자">
     <img src="/avatar.png" alt="" width="52" height="52" loading="lazy" class="size-[52px] flex-none rounded-full border border-line" />
     <div class="leading-snug">
-      <p class="text-[15px] font-semibold">{SITE_TITLE}</p>
+      <p class="text-[15px] font-semibold">{AUTHOR}</p>
       <p class="mt-0.5 text-[13px] text-fg-3">{ROLE}</p>
       <p class="mt-1.5 flex gap-3.5 text-[12.5px] text-fg-2">
-        <a href={LINKS.github} class="transition-colors hover:text-accent">GitHub</a>
-        <a href={LINKS.linkedin} class="transition-colors hover:text-accent">LinkedIn</a>
+        <a href={LINKS.github} class="transition-colors hover:text-fg">GitHub</a>
+        <a href={LINKS.linkedin} class="transition-colors hover:text-fg">LinkedIn</a>
       </p>
     </div>
   </aside>
@@ -201,7 +201,7 @@ const hasToc = toc.length >= 3;
             {prev && (
               <a href={`/${kind}/${prev.id}/`} class="group block">
                 <span class="meta-line block">Previous</span>
-                <span class="mt-1 block font-semibold transition-colors group-hover:text-accent">{prev.data.title}</span>
+                <span class="mt-1 block font-semibold group-hover:underline decoration-fg-3 decoration-1 underline-offset-4">{prev.data.title}</span>
               </a>
             )}
           </div>
@@ -209,7 +209,7 @@ const hasToc = toc.length >= 3;
             {next && (
               <a href={`/${kind}/${next.id}/`} class="group block">
                 <span class="meta-line block">Next</span>
-                <span class="mt-1 block font-semibold transition-colors group-hover:text-accent">{next.data.title}</span>
+                <span class="mt-1 block font-semibold group-hover:underline decoration-fg-3 decoration-1 underline-offset-4">{next.data.title}</span>
               </a>
             )}
           </div>
@@ -284,7 +284,7 @@ const hasToc = toc.length >= 3;
     transition: color 0.15s;
   }
   .series a:hover {
-    color: var(--color-accent);
+    color: var(--color-fg);
   }
   .series .here {
     font-weight: 600;

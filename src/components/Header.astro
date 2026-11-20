@@ -17,7 +17,7 @@ const isActive = (href: string) =>
 <header class="site-header">
   <div class="wrap bar">
     <a class="logo" href="/">
-      <span class="logo-name">JongBeom Park</span>
+      <span class="logo-name">DISMAS</span>
       <span class="logo-sub">blog</span>
     </a>
 
@@ -125,10 +125,11 @@ const isActive = (href: string) =>
     margin-right: auto;
     white-space: nowrap;
   }
+  /* 사이트 이름 워드마크. 대문자라서 자간을 조금 벌린다. */
   .logo-name {
-    font-size: 20px;
+    font-size: 19px;
     font-weight: 700;
-    letter-spacing: -0.04em;
+    letter-spacing: 0.04em;
     color: var(--color-fg);
   }
   .logo-sub {
@@ -172,9 +173,13 @@ const isActive = (href: string) =>
   .nav a:hover {
     color: var(--color-fg);
   }
+  /* 현재 페이지: 진한 글자, 굵기, 얇은 밑줄 */
   .nav a.active {
-    color: var(--color-accent);
+    color: var(--color-fg);
     font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 7px;
   }
   .tools {
     display: flex;
@@ -267,7 +272,8 @@ const isActive = (href: string) =>
     background: var(--color-surface);
   }
   .menu-panel a.active {
-    color: var(--color-accent);
+    color: var(--color-fg);
+    font-weight: 600;
   }
 
   /* 좁은 화면: 메뉴는 햄버거로, 검색은 아이콘만 */

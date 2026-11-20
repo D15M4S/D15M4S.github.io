@@ -202,11 +202,14 @@ import { treeFrame, TREE_PITCH } from '../lib/tree';
   .ascii-hero :global(i) {
     font-style: normal;
   }
+  /* 텐서의 밝아진 층: 가장 진한 글자색과 굵기 */
   .ascii-hero :global(.a) {
-    color: var(--color-accent);
+    color: var(--color-fg);
+    font-weight: 700;
   }
   .ascii-hero :global(.a2) {
-    color: color-mix(in srgb, var(--color-accent) 58%, var(--color-bg));
+    color: var(--color-fg-2);
+    font-weight: 700;
   }
   .ascii-hero :global(.h) {
     color: var(--color-fg-2);
@@ -218,9 +221,9 @@ import { treeFrame, TREE_PITCH } from '../lib/tree';
     color: color-mix(in srgb, var(--color-fg-3) 55%, var(--color-bg));
   }
 
-  /* 트리: 전구와 별에만 강조색과 금색을 쓴다 */
+  /* 트리: 사이트에서 색을 쓰는 곳은 여기뿐이다. 전구는 금색과 밝은 무채색 두 가지, 별은 금색 */
   .ascii-box {
-    --gold: #b98f2c;
+    --gold: #c8a24a;
   }
   :global(:root[data-theme='dark']) .ascii-box {
     --gold: #ecc86a;
@@ -228,8 +231,12 @@ import { treeFrame, TREE_PITCH } from '../lib/tree';
   .ascii-hero.tree :global(.g) {
     color: var(--gold);
   }
-  .ascii-hero.tree :global(.a2) {
-    color: color-mix(in srgb, var(--color-accent) 50%, var(--color-bg));
+  .ascii-hero.tree :global(.l) {
+    color: var(--color-fg);
+    font-weight: 700;
+  }
+  .ascii-hero.tree :global(.l2) {
+    color: color-mix(in srgb, var(--color-fg) 50%, var(--color-bg));
   }
   .ascii-hero.tree :global(.g2) {
     color: color-mix(in srgb, var(--gold) 55%, var(--color-bg));

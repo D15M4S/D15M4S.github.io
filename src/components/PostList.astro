@@ -93,7 +93,6 @@ const sections: [number | null, Entry[]][] = byYear ? [...groups] : [[null, post
     letter-spacing: -0.022em;
     line-height: 1.45;
     color: var(--color-fg);
-    transition: color 0.15s;
   }
   .s {
     margin-top: 4px;
@@ -113,7 +112,10 @@ const sections: [number | null, Entry[]][] = byYear ? [...groups] : [[null, post
     text-align: right;
   }
   .row:hover .t {
-    color: var(--color-accent);
+    text-decoration: underline;
+    text-decoration-color: var(--color-fg-3);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
   }
 
   /* 대표글 점: 행 왼쪽 여백, 제목 첫 줄의 가운데 높이 */
@@ -125,7 +127,7 @@ const sections: [number | null, Entry[]][] = byYear ? [...groups] : [[null, post
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: var(--color-accent);
+    background: var(--color-fg);
   }
 
   @media (max-width: 760px) {

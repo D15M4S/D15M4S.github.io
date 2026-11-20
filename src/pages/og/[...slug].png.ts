@@ -6,7 +6,7 @@ import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
 import { getPublished, kindLabel, type Entry } from '../../utils';
 import { coverSvg } from '../../lib/cover';
-import { SITE_TITLE, ROLE } from '../../consts';
+import { SITE_TITLE, AUTHOR, ROLE } from '../../consts';
 
 interface Props {
   slug: string;
@@ -32,8 +32,9 @@ export const getStaticPaths: GetStaticPaths = async () => {
 const font = (file: string) => readFile(join(process.cwd(), 'src/assets/fonts', file));
 const fonts = Promise.all([font('Pretendard-Bold.otf'), font('Pretendard-Medium.otf')]);
 
-const ACCENT = '#9b1c1c';
-const PAPER = '#f8f3f0';
+// 흑백: 글자와 무늬는 같은 먹색, 바탕은 옅은 회색
+const INK = '#20262d';
+const PAPER = '#f1f2f4';
 
 type Node = { type: string; props: Record<string, unknown> };
 const el = (type: string, style: Record<string, unknown>, children?: unknown, extra = {}): Node => ({
@@ -44,9 +45,9 @@ const el = (type: string, style: Record<string, unknown>, children?: unknown, ex
 export const GET: APIRoute<Props> = async ({ props }) => {
   const [bold, medium] = await fonts;
   // 오른쪽 520px에 8×9 셀 패턴을 놓는다(셀 한 변 70px).
-  const pattern = coverSvg(props.slug, { cols: 8, rows: 9, cell: 70, color: ACCENT, background: PAPER });
+  const pattern = coverSvg(props.slug, { cols: 8, rows: 9, cell: 70, color: INK, background: PAPER });
   const isDefault = props.slug === 'default';
-  const label = el('div', { fontSize: 22, fontWeight: 700, letterSpacing: 5, color: ACCENT }, props.label);
+  const label = el('div', { fontSize: 22, fontWeight: 700, letterSpacing: 5, color: INK }, props.label);
 
   const tree = el('div', { display: 'flex', width: 1200, height: 630, background: PAPER, fontFamily: 'Pretendard' }, [
     el(
@@ -70,8 +71,8 @@ export const GET: APIRoute<Props> = async ({ props }) => {
           isDefault && el('div', { marginTop: 18, fontSize: 27, fontWeight: 500, color: '#4a5560' }, ROLE),
         ]),
         el('div', { display: 'flex', alignItems: 'center', fontSize: 24, fontWeight: 500, color: '#4a5560' }, [
-          el('div', { width: 10, height: 10, marginRight: 14, background: ACCENT }),
-          isDefault ? 'd15m4s.github.io' : `${SITE_TITLE} · d15m4s.github.io`,
+          el('div', { width: 10, height: 10, marginRight: 14, background: INK }),
+          `${isDefault ? AUTHOR : SITE_TITLE} · d15m4s.github.io`,
         ]),
       ],
     ),
@@ -92,7 +93,7 @@ export const GET: APIRoute<Props> = async ({ props }) => {
             background: PAPER,
             fontSize: 22,
             fontWeight: 500,
-            color: ACCENT,
+            color: INK,
           },
           props.tag,
         ),

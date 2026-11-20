@@ -201,13 +201,6 @@
     color: var(--color-fg-3);
   }
   :global(:root[data-theme='dark']) canvas {
-    color: #ced8e8;
-  }
-  /* 다크에서만: 히어로 뒤에 아주 옅은 남색 밤하늘 */
-  :global(:root[data-theme='dark']) .backdrop::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(ellipse 70% 90% at 68% 0%, rgb(58 78 128 / 0.2), transparent 70%);
+    color: var(--color-fg-2);
   }
 </style>

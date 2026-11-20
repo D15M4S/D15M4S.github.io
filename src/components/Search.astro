@@ -162,10 +162,10 @@
     color: var(--color-fg-3);
     transition: box-shadow 0.15s, color 0.15s;
   }
-  /* 입력란의 포커스 표시: 링 대신 입력 줄 아래에 강조색 선을 긋는다 */
+  /* 입력란의 포커스 표시: 링 대신 입력 줄 아래에 진한 선을 긋는다 */
   .field:focus-within {
-    box-shadow: inset 0 -2px 0 var(--color-accent);
-    color: var(--color-accent);
+    box-shadow: inset 0 -2px 0 var(--color-fg);
+    color: var(--color-fg);
   }
   input {
     flex: 1;
@@ -219,7 +219,10 @@
     background: var(--color-surface);
   }
   .results :global(a:focus .r-title) {
-    color: var(--color-accent);
+    text-decoration: underline;
+    text-decoration-color: var(--color-fg-3);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
   }
   .results :global(.r-top) {
     display: flex;
@@ -243,8 +246,10 @@
     color: var(--color-fg-3);
   }
   .results :global(mark) {
-    background: none;
-    color: var(--color-accent);
+    padding: 0 0.1em;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--color-fg) 13%, transparent);
+    color: var(--color-fg);
     font-weight: 600;
   }
 </style>

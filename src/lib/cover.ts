@@ -67,7 +67,7 @@ export function coverSvg(
   slug: string,
   opts: { cols?: number; rows?: number; color?: string; background?: string; cell?: number } = {},
 ) {
-  const { cols = COVER_COLS, rows = COVER_ROWS, color = '#9b1c1c', background = '#f6efec', cell = 1 } = opts;
+  const { cols = COVER_COLS, rows = COVER_ROWS, color = '#20262d', background = '#f1f2f4', cell = 1 } = opts;
   const cells = coverCells(slug, cols, rows);
   const gap = cell * 0.09;
   let rects = '';

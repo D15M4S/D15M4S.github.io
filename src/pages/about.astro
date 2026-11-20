@@ -2,7 +2,7 @@
 import { Code } from 'astro:components';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { codeBlock } from '../lib/code-block.mjs';
-import { AUTHOR, ROLE, LINKS } from '../consts';
+import { AUTHOR, AUTHOR_KO, ROLE, LINKS } from '../consts';
 
 // GitHub 프로필 README와 같은 내용이다. 한쪽을 고치면 다른 쪽도 고친다.
 const profile = `whoami: AI Platform Engineer
@@ -91,12 +91,14 @@ const sections: { title: string; label?: boolean; rows: Row[] }[] = [
 ];
 ---
 
-<BaseLayout title="About" description={`${AUTHOR} — ${ROLE}`}>
+<BaseLayout title="About" description={`${AUTHOR} (${AUTHOR_KO}) — ${ROLE}`}>
   <div class="reveal mt-2 max-w-[560px]">
     <img src="/avatar.png" alt="JongBeom Park 일러스트" width="52" height="52" class="mb-6 size-[52px] rounded-full border border-line" />
-    <h1>JongBeom Park</h1>
+    <h1>
+      {AUTHOR}{' '}<span class="name-ko">({AUTHOR_KO})</span>
+    </h1>
     <p class="lead">
-      박종범입니다. ezCaretech AI Team의 AI Platform Engineer로, LLM 서빙과 추론 인프라를 다룹니다.
+      ezCaretech AI Team의 AI Platform Engineer입니다. LLM 서빙과 추론 인프라를 다룹니다.
     </p>
   </div>
 
@@ -213,11 +215,10 @@ const sections: { title: string; label?: boolean; rows: Row[] }[] = [
     text-decoration-color: var(--color-fg-3);
     text-decoration-thickness: 1px;
     text-underline-offset: 4px;
-    transition: color 0.15s, text-decoration-color 0.15s;
+    transition: text-decoration-color 0.15s;
   }
   .cv a:hover {
-    color: var(--color-accent);
-    text-decoration-color: var(--color-accent);
+    text-decoration-color: var(--color-fg);
   }
   .updated {
     margin-top: 44px;
