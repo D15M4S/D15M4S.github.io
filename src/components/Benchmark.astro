@@ -1,0 +1,150 @@
+---
+/**
+ * 벤치마크 표. MDX 글에서 쓴다(사용법은 README).
+ *
+ *   <Benchmark
+ *     caption="..."
+ *     columns={[
+ *       { key: 'model', label: 'model' },
+ *       { key: 'ttft', label: 'TTFT(ms)', best: 'min' },
+ *       { key: 'tps', label: 'tokens/s', best: 'max' },
+ *     ]}
+ *     rows={[{ model: '...', ttft: 0, tps: 0 }]}
+ *   />
+ *
+ * 숫자 열은 오른쪽으로 정렬한다. best가 있는 열은 가장 좋은 값(min 또는 max)을 강조색으로 표시한다.
+ */
+type Cell = string | number;
+
+interface Column {
+  key: string;
+  label: string;
+  /** 이 열에서 가장 좋은 값을 강조한다. 낮을수록 좋으면 'min', 높을수록 좋으면 'max' */
+  best?: 'min' | 'max';
+  /** 숫자 표시 자릿수 (예: 1이면 12.0) */
+  digits?: number;
+}
+
+interface Props {
+  columns: Column[];
+  rows: Record<string, Cell>[];
+  caption?: string;
+}
+
+const { columns, rows, caption } = Astro.props;
+
+const isNumber = (v: Cell | undefined): v is number => typeof v === 'number' && Number.isFinite(v);
+// 열의 값이 모두 숫자이면 숫자 열로 본다.
+const numeric = new Map(columns.map((c) => [c.key, rows.length > 0 && rows.every((r) => isNumber(r[c.key]))]));
+const bestValue = new Map(
+  columns
+    .filter((c) => c.best && numeric.get(c.key))
+    .map((c) => {
+      const values = rows.map((r) => r[c.key] as number);
+      return [c.key, c.best === 'min' ? Math.min(...values) : Math.max(...values)];
+    }),
+);
+const format = (v: Cell | undefined, c: Column) =>
+  isNumber(v) ? (c.digits === undefined ? v.toLocaleString('en-US') : v.toFixed(c.digits)) : (v ?? '');
+---
+
+<figure class="bench not-prose">
+  <div class="scroll" tabindex="0" role="region" aria-label={caption ?? '벤치마크 표'}>
+    <table>
+      <thead>
+        <tr>
+          {columns.map((c) => <th scope="col" class:list={{ num: numeric.get(c.key) }}>{c.label}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {
+          rows.map((r) => (
+            <tr>
+              {columns.map((c) => {
+                const best = bestValue.has(c.key) && r[c.key] === bestValue.get(c.key);
+                return (
+                  <td class:list={{ num: numeric.get(c.key), best }}>
+                    {format(r[c.key], c)}
+                    {best && <span class="sr">(최고)</span>}
+                  </td>
+                );
+              })}
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  .bench {
+    margin: 0 0 1.6rem;
+  }
+  .scroll {
+    overflow-x: auto;
+    border: 1px solid var(--color-line);
+    border-radius: 8px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line) transparent;
+    /* 가로로 더 있으면 오른쪽에 그림자가 보인다(코드 블록과 같은 방식) */
+    background:
+      linear-gradient(to right, transparent, var(--color-bg) 45%) right / 44px 100% no-repeat local,
+      linear-gradient(to left, var(--shadow-scroll), transparent) right / 16px 100% no-repeat scroll,
+      var(--color-bg);
+  }
+  table {
+    width: 100%;
+    margin: 0;
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  th,
+  td {
+    padding: 9px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--color-line);
+  }
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  th {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--color-fg-3);
+    background: var(--color-surface);
+  }
+  td {
+    color: var(--color-fg-2);
+  }
+  td:first-child {
+    color: var(--color-fg);
+  }
+  .num {
+    text-align: right;
+  }
+  td.best {
+    color: var(--color-accent);
+    font-weight: 700;
+  }
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  figcaption {
+    margin-top: 8px;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--color-fg-3);
+  }
+</style>

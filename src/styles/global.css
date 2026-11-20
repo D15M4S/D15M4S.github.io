@@ -9,13 +9,12 @@
   --color-bg: #ffffff;
   --color-fg: #20262d; /* 제목, 강조 본문 */
   --color-fg-2: #4a5560; /* 본문, 요약 */
-  --color-fg-3: #8b939c; /* 날짜, 라벨 */
+  --color-fg-3: #66707a; /* 날짜, 라벨. 흰 배경과 surface 위에서 4.5:1 이상 */
   --color-line: #ececec;
   --color-surface: #f6f7f8;
-  /* 자동 커버 바탕색: 강조색을 아주 옅게 섞은 종이색 계열 */
-  --color-cover-1: #f6ecec;
-  --color-cover-2: #f3eee9;
-  --color-cover-3: #eef0f2;
+  --color-cover: #f8f3f0; /* 자동 커버 바탕: 옅은 종이색 */
+  --color-code-bg: #f6f7f8; /* 코드 블록 바탕 = surface */
+  --shadow-scroll: rgb(0 0 0 / 0.13); /* 가로 스크롤 표시 그림자 */
 
   --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui,
     'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
@@ -27,12 +26,12 @@
   --color-bg: #141517;
   --color-fg: #e8e9eb;
   --color-fg-2: #b4b9bf;
-  --color-fg-3: #7d848c;
+  --color-fg-3: #8b929a;
   --color-line: #2a2c30;
   --color-surface: #1e2023;
-  --color-cover-1: #2a1d1f;
-  --color-cover-2: #27231f;
-  --color-cover-3: #1f2327;
+  --color-cover: #241c1c;
+  --color-code-bg: #1e2023;
+  --shadow-scroll: rgb(0 0 0 / 0.55);
   color-scheme: dark;
 }
 
@@ -51,6 +50,12 @@
     overflow-wrap: break-word;
     -webkit-font-smoothing: antialiased;
   }
+  /* 키보드 포커스 표시는 한 가지로 통일한다: 강조색 2px 링 */
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
   h1,
   h2,
   h3,
@@ -68,6 +73,22 @@
     margin-inline: auto;
     width: 716px;
     max-width: calc(100vw - 40px);
+  }
+
+  /* 본문 건너뛰기 링크: 포커스를 받을 때만 보인다 */
+  .skip-link {
+    position: absolute;
+    left: 12px;
+    top: -60px;
+    z-index: 50;
+    padding: 8px 14px;
+    border-radius: 6px;
+    background: var(--color-fg);
+    color: var(--color-bg);
+    font-size: 14px;
+  }
+  .skip-link:focus {
+    top: 12px;
   }
 
   /* 섹션 머리: 작은 대문자 라벨 + 오른쪽 '전체 보기' 링크 */
@@ -154,6 +175,11 @@
     .reveal-3 {
       animation-delay: 0.16s;
     }
+    /* 히어로: 요소가 차례로 나타난다 */
+    .stagger > * {
+      animation: reveal 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+      animation-delay: calc(var(--i, 0) * 90ms);
+    }
   }
 
   /* ---- 글 본문 ---- */
@@ -236,6 +262,18 @@
     font-size: 0.88rem;
     color: var(--color-fg-3);
   }
+  .prose .footnotes .footnote-label {
+    margin: 0 0 0.6rem;
+    padding: 0;
+    border: 0;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--color-fg-3);
+  }
+  .prose .footnotes ol {
+    margin: 0;
+  }
   .prose .footnotes p {
     margin: 0 0 0.4rem;
   }
@@ -245,17 +283,86 @@
     font-variant-emoji: text;
   }
 
-  /* 코드 블록 (Shiki) */
+  /* ---- 코드 블록 (Shiki + src/lib/code-block.mjs) ---- */
+  .code-block {
+    position: relative;
+    margin: 0 0 1.4rem;
+    border: 1px solid var(--color-line);
+    border-radius: 8px;
+    background: var(--color-code-bg);
+    overflow: hidden;
+  }
+  .code-title {
+    display: block;
+    padding: 0.5rem 5rem 0.5rem 1.2rem;
+    border-bottom: 1px solid var(--color-line);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--color-fg-2);
+  }
+  .code-copy {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    z-index: 1;
+    height: 26px;
+    padding: 0 9px;
+    border: 1px solid var(--color-line);
+    border-radius: 6px;
+    background: var(--color-bg);
+    color: var(--color-fg-3);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .code-block:hover .code-copy,
+  .code-copy:focus-visible,
+  .code-copy.done {
+    opacity: 1;
+  }
+  .code-copy:hover,
+  .code-copy.done {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+  /* 터치 화면에는 hover가 없으므로 항상 보인다 */
+  @media (hover: none) {
+    .code-copy {
+      opacity: 1;
+    }
+  }
   pre.astro-code {
+    margin: 0;
+    padding: 1rem 1.2rem;
     font-family: var(--font-mono);
     font-size: 0.85rem;
     line-height: 1.65;
-    padding: 1.1rem 1.2rem;
-    border-radius: 8px;
-    border: 1px solid var(--color-line);
     overflow-x: auto;
-    margin: 0 0 1.4rem;
     word-break: normal;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line) transparent;
+    /* 가로로 더 있으면 오른쪽에 그림자가 보이고, 끝까지 밀면 덮개가 그림자를 가린다 */
+    background:
+      linear-gradient(to right, transparent, var(--color-code-bg) 45%) right / 44px 100% no-repeat local,
+      linear-gradient(to left, var(--shadow-scroll), transparent) right / 16px 100% no-repeat scroll,
+      var(--color-code-bg) !important;
+  }
+  pre.astro-code code {
+    display: block;
+    width: fit-content;
+    min-width: 100%;
+  }
+  /* 줄 강조: ```ts {2,4-5} */
+  pre.astro-code .line.hl {
+    display: inline-block;
+    width: calc(100% + 2.4rem);
+    margin: 0 -1.2rem;
+    padding: 0 1.2rem;
+    background: color-mix(in srgb, var(--color-accent) 9%, transparent);
+    box-shadow: inset 2px 0 0 var(--color-accent);
   }
 }
 
@@ -266,9 +373,8 @@
   }
 }
 
-/* Shiki dual theme: 다크일 때 --shiki-dark 값으로 바꾼다 */
+/* Shiki dual theme: 다크일 때 글자색만 --shiki-dark 값으로 바꾼다. 바탕은 --color-code-bg를 쓴다. */
 :root[data-theme='dark'] .astro-code,
 :root[data-theme='dark'] .astro-code span {
   color: var(--shiki-dark) !important;
-  background-color: var(--shiki-dark-bg) !important;
 }
