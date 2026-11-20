@@ -89,17 +89,6 @@ import Benchmark from '../../components/Benchmark.astro';
 - `best: 'min'`은 낮을수록 좋은 열, `best: 'max'`는 높을수록 좋은 열이다.
 - `digits`는 소수 자릿수이다.
 
-## Timeline 활동 추가
-
-글(Posts, Study)은 자동으로 Timeline에 들어간다. 자격증, 오픈소스, 경력, 논문 같은 활동은
-`src/data/activities.ts` 배열에 한 줄씩 추가한다.
-
-```ts
-{ date: '2026.12', kind: 'PAPER', title: '논문 제목', detail: '학회/저널', href: 'https://...' },
-```
-
-`kind`는 `OSS`, `CERT`, `CAREER`, `PAPER`, `SITE` 중 하나다.
-
 ## 홈 구성
 
 - 글(Posts + Study)이 5편 이하이면 홈에 "Writing" 한 목록으로 보이고, 6편부터 Posts 목록으로 바뀐다(빌드 때 정한다).
@@ -109,7 +98,7 @@ import Benchmark from '../../components/Benchmark.astro';
 ## Bookshelf
 
 `src/data/books.ts` 배열에 책을 추가한다. 배열이 비어 있으면 Bookshelf 메뉴와 홈의 Bookshelf 칸이 나오지 않는다.
-`finished`(다 읽은 달)가 있는 책만 Timeline에 BOOK으로 들어간다.
+`finished`(다 읽은 달)가 있으면 Bookshelf에서 최근 다 읽은 순으로 놓인다. 없으면 배열의 순서를 따른다.
 
 표지는 `public/books/`에 저장한 파일만 쓴다(외부 주소를 직접 걸지 않는다). 폭 300px 안팎, 100KB 이하로 줄여 넣고
 출처를 `public/books/SOURCES.md`에 적는다. `cover`가 없는 책은 제목을 넣은 대체 표지가 같은 크기로 그려진다.
@@ -136,7 +125,7 @@ import Benchmark from '../../components/Benchmark.astro';
 
 frontmatter에 `cover`가 없으면 목록 썸네일에 자동 커버가 그려진다. 글 주소(slug)의 해시로 16×10 칸 히트맵을 만들기 때문에
 글마다 다르고 항상 같은 그림이 나온다(`src/lib/cover.ts`, `src/components/Cover.astro`).
-자동 커버는 목록 썸네일과 OG 이미지에만 쓴다. 글 상세와 Timeline에는 `cover`가 있을 때만 그림이 보인다.
+자동 커버는 목록 썸네일과 OG 이미지에만 쓴다. 글 상세에는 `cover`가 있을 때만 그림이 보인다.
 
 OG 이미지(1200×630 PNG)는 빌드 때 글마다 만든다(`src/pages/og/[...slug].png.ts`, satori + resvg).
 결과는 `dist/og/posts/<slug>.png`, `dist/og/study/<slug>.png`, 기본 이미지는 `dist/og/default.png`이다.

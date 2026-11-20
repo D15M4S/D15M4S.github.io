@@ -7,7 +7,7 @@
  *   title: '책 제목',
  *   author: '저자',
  *   status: 'read',            // 'reading' | 'read'
- *   finished: '2026.10',       // 선택. 다 읽은 달. 있으면 Timeline에 BOOK으로 들어간다.
+ *   finished: '2026.10',       // 선택. 다 읽은 달. Bookshelf에서 최근 순으로 정렬할 때 쓴다.
  *   cover: '/books/xxx.jpg',   // 선택. public/books/ 아래에 저장한 파일 경로만 쓴다(외부 주소 금지).
  *   isbn: '9791100000000',     // 선택
  *   link: 'https://...',       // 선택. 출판사 또는 서점의 책 페이지
