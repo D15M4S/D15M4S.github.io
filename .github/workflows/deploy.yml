@@ -21,7 +21,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
       - name: Build with Astro
-        uses: withastro/action@v3
+        # 이 액션이 Node 설치, npm install, npm run build(astro build + pagefind), Pages 아티팩트 올리기를 한다.
+        uses: withastro/action@v6.1.4
         with:
           node-version: 22
 
