@@ -1,0 +1,205 @@
+---
+// 시리즈 목록(/series/)과 시리즈 상세(/series/<slug>/)를 한 파일에서 만든다.
+// 글이 달린 시리즈가 없으면 두 페이지 모두 만들지 않는다.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getWriting, seriesEntries, seriesProgress, formatDate, type Entry } from '../../utils';
+import { CATEGORIES, SERIES } from '../../data/taxonomy';
+
+interface Item {
+  slug: string;
+  entries: Entry[];
+}
+
+export async function getStaticPaths() {
+  const all = await getWriting();
+  const list: Item[] = Object.keys(SERIES)
+    .map((slug) => ({ slug, entries: seriesEntries(all, slug) }))
+    .filter((s) => s.entries.length > 0);
+  if (list.length === 0) return [];
+  return [
+    { params: { slug: undefined }, props: { list } },
+    ...list.map((item) => ({ params: { slug: item.slug }, props: { list, item } })),
+  ];
+}
+
+interface Props {
+  list: Item[];
+  item?: Item;
+}
+const { list, item } = Astro.props;
+const info = item && SERIES[item.slug];
+// 계획한 편 수가 쓴 편보다 많으면 남은 번호를 '예정'으로 보인다.
+const planned = item && info ? Math.max(0, (info.plannedTotal ?? 0) - item.entries.length) : 0;
+const num = (n: number) => String(n).padStart(2, '0');
+---
+
+{
+  item && info ? (
+    <BaseLayout title={info.title} description={info.description}>
+      <div class="reveal mt-2">
+        <h1>{info.title}</h1>
+        <p class="sub">{info.description}</p>
+        <p class="state">
+          {seriesProgress(item.slug, item.entries.length)}
+          <span class="sep">·</span>
+          <a href={`/category/${item.entries[0].data.category}/`}>{CATEGORIES[item.entries[0].data.category].name}</a>
+          <span class="sep">·</span>
+          <a href="/series/">모든 시리즈</a>
+        </p>
+      </div>
+      <ol class="parts reveal reveal-2">
+        {item.entries.map((e, i) => (
+          <li>
+            <a href={`/${e.collection}/${e.id}/`} class="part">
+              <span class="no">{num(i + 1)}</span>
+              <span class="t">{e.data.title}</span>
+              <time class="w" datetime={e.data.date.toISOString()}>
+                {formatDate(e.data.date)}
+              </time>
+              <span class="s">{e.data.description}</span>
+            </a>
+          </li>
+        ))}
+        {Array.from({ length: planned }, (_, i) => (
+          <li class="part todo">
+            <span class="no">{num(item.entries.length + i + 1)}</span>
+            <span class="t">예정</span>
+          </li>
+        ))}
+      </ol>
+    </BaseLayout>
+  ) : (
+    <BaseLayout title="Series" description="여러 편으로 이어지는 글 묶음입니다.">
+      <div class="reveal mt-2">
+        <h1>Series</h1>
+        <p class="sub">여러 편으로 이어지는 글 묶음입니다.</p>
+      </div>
+      <ul class="parts reveal reveal-2">
+        {list.map((s) => (
+          <li>
+            <a href={`/series/${s.slug}/`} class="part index">
+              <span class="t">{SERIES[s.slug].title}</span>
+              <span class="w sans">{seriesProgress(s.slug, s.entries.length)}</span>
+              <span class="s">{SERIES[s.slug].description}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </BaseLayout>
+  )
+}
+
+<style>
+  h1 {
+    font-size: 32px;
+    letter-spacing: -0.03em;
+    line-height: 1.25;
+  }
+  .sub {
+    margin-top: 8px;
+    font-size: 14.5px;
+    color: var(--color-fg-3);
+  }
+  .state {
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--color-fg-3);
+  }
+  .state .sep {
+    margin: 0 6px;
+    opacity: 0.7;
+  }
+  .state a {
+    transition: color 0.15s;
+  }
+  .state a:hover {
+    color: var(--color-accent);
+  }
+
+  /* 편 목록: 번호 | 제목과 부제 | 날짜 */
+  .parts {
+    margin-top: 36px;
+    border-top: 1px solid var(--color-fg);
+  }
+  .part {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    column-gap: 0;
+    align-items: baseline;
+    padding: 17px 0 18px;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .part.index {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .no,
+  .w {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+    color: var(--color-fg-3);
+  }
+  .w {
+    padding-left: 36px;
+    text-align: right;
+  }
+  .w.sans {
+    font-family: inherit;
+    font-size: 12.5px;
+  }
+  .t {
+    font-size: 17px;
+    font-weight: 650;
+    letter-spacing: -0.022em;
+    line-height: 1.45;
+    color: var(--color-fg);
+    transition: color 0.15s;
+  }
+  .s {
+    grid-column: 2;
+    margin-top: 4px;
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: var(--color-fg-2);
+  }
+  .part.index .s {
+    grid-column: 1;
+  }
+  a.part:hover .t {
+    color: var(--color-accent);
+  }
+  .todo .t {
+    font-size: 14.5px;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--color-fg-3);
+  }
+
+  @media (max-width: 640px) {
+    h1 {
+      font-size: 28px;
+    }
+    .part {
+      grid-template-columns: 36px minmax(0, 1fr);
+      padding: 15px 0 16px;
+    }
+    .part.index {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .t {
+      font-size: 16.5px;
+    }
+    .w {
+      grid-column: 2;
+      order: 3;
+      margin-top: 7px;
+      padding-left: 0;
+      font-size: 11.5px;
+      text-align: left;
+    }
+    .part.index .w {
+      grid-column: 1;
+      font-size: 12px;
+    }
+  }
+</style>

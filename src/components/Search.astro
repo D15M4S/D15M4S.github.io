@@ -15,7 +15,7 @@
 </dialog>
 
 <script>
-  type PagefindResult = { url: string; excerpt: string; meta: { title?: string; kind?: string } };
+  type PagefindResult = { url: string; excerpt: string; meta: { title?: string; category?: string } };
   type Pagefind = {
     init: () => Promise<void>;
     debouncedSearch: (
@@ -81,7 +81,7 @@
       .map(
         (d) =>
           '<li><a href="' + escape(d.url) + '"><span class="r-top">' +
-          '<span class="r-kind">' + escape(d.meta.kind ?? '') + '</span>' +
+          '<span class="r-kind">' + escape(d.meta.category ?? '') + '</span>' +
           '<span class="r-title">' + escape(d.meta.title ?? d.url) + '</span></span>' +
           '<span class="r-excerpt">' + d.excerpt + '</span></a></li>',
       )

@@ -42,7 +42,7 @@ const sections: [number | null, Entry[]][] = byYear ? [...groups] : [[null, post
     ) : (
       <section class="year" data-year>
         <h2 class="year-head">
-          {year}
+          {year}{' '}
           <span class="mono" data-year-count>
             {entries.length}편
           </span>

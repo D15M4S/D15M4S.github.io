@@ -2,7 +2,8 @@
 import type { MarkdownHeading } from 'astro';
 import BaseLayout from './BaseLayout.astro';
 import Cover from '../components/Cover.astro';
-import { formatDate, readingTime, kindLabel, type Entry, type Kind } from '../utils';
+import { formatDate, readingTime, kindLabel, categoryLabel, getWriting, seriesEntries, type Entry, type Kind } from '../utils';
+import { CATEGORIES, SERIES } from '../data/taxonomy';
 import { ROLE, LINKS, SITE_TITLE } from '../consts';
 
 interface Props {
@@ -14,8 +15,16 @@ interface Props {
   headings: MarkdownHeading[];
 }
 
-const { entry, kind, prev, next, related, headings } = Astro.props;
-const { title, description, date, updated, tags, cover } = entry.data;
+const { entry, kind, prev, next, headings } = Astro.props;
+const { title, description, date, updated, tags, cover, category, series } = entry.data;
+// 시리즈 글이면 같은 시리즈의 편 목록과 이전·다음 편을 찾는다.
+const parts = series ? seriesEntries(await getWriting(), series) : [];
+const partIndex = parts.findIndex((e) => e.collection === entry.collection && e.id === entry.id);
+const seriesTotal = series ? Math.max(parts.length, SERIES[series].plannedTotal ?? 0) : 0;
+const seriesPrev = parts[partIndex - 1];
+const seriesNext = parts[partIndex + 1];
+// 같은 시리즈의 글은 시리즈 내비에 이미 있으므로 관련 글에서 뺀다.
+const related = Astro.props.related.filter((e) => !series || e.data.series !== series);
 const minutes = readingTime(entry.body);
 // 각주 제목(footnote-label)은 목차에서 뺀다.
 const toc = headings.filter((h) => h.depth >= 2 && h.depth <= 3 && h.slug !== 'footnote-label');
@@ -30,11 +39,12 @@ const hasToc = toc.length >= 3;
   article={{ published: date, modified: updated, tags }}
 >
   <div class="relative">
-    <article data-pagefind-body data-pagefind-meta={`kind:${kindLabel(kind)}`}>
+    <article data-pagefind-body data-pagefind-meta={`category:${categoryLabel(entry)}`}>
       <header class="reveal">
         <h1 class="mt-2 text-[32px] leading-tight tracking-[-0.03em] max-md:text-[26px]">{title}</h1>
         <p class="mt-2.5 flex flex-wrap items-center gap-x-2 text-[12.5px] text-fg-3" data-pagefind-ignore>
-          <span>Written on {formatDate(date)}</span>
+          <a href={`/category/${category}/`} class="transition-colors hover:text-accent">{CATEGORIES[category].name}</a>
+          <span>· Written on {formatDate(date)}</span>
           {updated && <span>· Updated {formatDate(updated)}</span>}
           <span>· {minutes} min read</span>
           {tags.map((tag) => (
@@ -42,6 +52,44 @@ const hasToc = toc.length >= 3;
           ))}
         </p>
       </header>
+
+      {
+        series && (
+          <nav class="series reveal reveal-2" aria-label="시리즈" data-pagefind-ignore>
+            <p class="series-head">
+              <a href={`/series/${series}/`}>{SERIES[series].title}</a>
+              <span class="series-count">
+                {partIndex + 1}/{seriesTotal}
+              </span>
+            </p>
+            <ol>
+              {parts.map((e, i) => (
+                <li>
+                  {i === partIndex ? (
+                    <span class="here" aria-current="page">
+                      <span class="no">{i + 1}</span>
+                      {e.data.title}
+                    </span>
+                  ) : (
+                    <a href={`/${e.collection}/${e.id}/`}>
+                      <span class="no">{i + 1}</span>
+                      {e.data.title}
+                    </a>
+                  )}
+                </li>
+              ))}
+              {Array.from({ length: seriesTotal - parts.length }, (_, i) => (
+                <li>
+                  <span class="todo">
+                    <span class="no">{parts.length + i + 1}</span>
+                    예정
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )
+      }
 
       {
         // 커버는 frontmatter에 cover 이미지가 있을 때만 보인다.
@@ -92,6 +140,29 @@ const hasToc = toc.length >= 3;
     }
   </div>
 
+  {
+    (seriesPrev || seriesNext) && (
+      <nav class="mt-14 grid grid-cols-2 gap-6 border-t border-line pt-6" aria-label="시리즈의 이전/다음 편">
+        <div>
+          {seriesPrev && (
+            <a href={`/${seriesPrev.collection}/${seriesPrev.id}/`} class="group block">
+              <span class="meta-line block">Previous · Part {partIndex}</span>
+              <span class="mt-1 block font-semibold transition-colors group-hover:text-accent">{seriesPrev.data.title}</span>
+            </a>
+          )}
+        </div>
+        <div class="text-right">
+          {seriesNext && (
+            <a href={`/${seriesNext.collection}/${seriesNext.id}/`} class="group block">
+              <span class="meta-line block">Next · Part {partIndex + 2}</span>
+              <span class="mt-1 block font-semibold transition-colors group-hover:text-accent">{seriesNext.data.title}</span>
+            </a>
+          )}
+        </div>
+      </nav>
+    )
+  }
+
   <aside class="mt-16 flex items-center gap-4 rounded-xl border border-line p-5" aria-label="저자">
     <img src="/avatar.png" alt="" width="52" height="52" loading="lazy" class="size-[52px] flex-none rounded-full border border-line" />
     <div class="leading-snug">
@@ -123,6 +194,7 @@ const hasToc = toc.length >= 3;
         </ul>
       </nav>
     ) : (
+      !series &&
       (prev || next) && (
         <nav class="mt-14 grid grid-cols-2 gap-6 border-t border-line pt-6" aria-label="이전/다음 글">
           <div>
@@ -166,6 +238,59 @@ const hasToc = toc.length >= 3;
 </script>
 
 <style>
+  /* 시리즈 내비: 제목 아래에 시리즈 이름, 현재 편/전체 편, 편 목록 */
+  .series {
+    margin-top: 28px;
+    border: 1px solid var(--color-line);
+    border-radius: 10px;
+    font-size: 13.5px;
+  }
+  .series-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--color-line);
+    font-weight: 600;
+    color: var(--color-fg);
+  }
+  .series-count,
+  .series .no {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 11.5px;
+    font-weight: 400;
+    color: var(--color-fg-3);
+  }
+  .series ol {
+    padding: 8px 18px 10px;
+    line-height: 1.6;
+  }
+  .series li > * {
+    display: flex;
+    align-items: baseline;
+    padding: 5px 0;
+  }
+  .series .todo {
+    color: var(--color-fg-3);
+  }
+  .series .no {
+    flex: none;
+    width: 28px;
+  }
+  .series a {
+    color: var(--color-fg-2);
+    transition: color 0.15s;
+  }
+  .series a:hover {
+    color: var(--color-accent);
+  }
+  .series .here {
+    font-weight: 600;
+    color: var(--color-fg);
+  }
+
   /* 좁은 화면: 본문 위 접이식 목차 */
   .toc-inline {
     margin-top: 28px;
