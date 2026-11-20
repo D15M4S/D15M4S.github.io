@@ -2,7 +2,11 @@
 title: '글 제목'
 description: '목록에 보이는 한 줄 설명'
 date: 2026-01-01
-tags: ['tag1', 'tag2']
+category: notes # llm-serving | infra-k8s | open-source | paper | deep-learning | notes
+tags: ['tag1', 'tag2'] # 0~4개, 소문자 영어
+# series: series-slug # 선택. src/data/taxonomy.ts의 SERIES에 먼저 등록한다
+# seriesOrder: 1 # 선택. 시리즈 안의 순서
+# featured: true # 선택. 대표글 표시
 draft: true
 ---
 

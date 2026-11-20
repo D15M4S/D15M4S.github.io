@@ -2,6 +2,7 @@
 title: '블로그를 시작합니다'
 description: '이 블로그의 구조와 글을 Posts, Study로 나눈 이유'
 date: 2026-11-20
+category: notes
 tags: ['blog']
 ---
 

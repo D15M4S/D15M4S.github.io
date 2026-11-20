@@ -1,4 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { CATEGORIES, SERIES } from './data/taxonomy';
 
 export type Kind = 'posts' | 'study';
 export type Entry = CollectionEntry<'posts'> | CollectionEntry<'study'>;
@@ -7,6 +8,36 @@ export type Entry = CollectionEntry<'posts'> | CollectionEntry<'study'>;
 export async function getPublished<K extends Kind>(kind: K) {
   const entries = await getCollection(kind, ({ data }) => !data.draft);
   return entries.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+}
+
+/** Posts와 Study를 합쳐 최신순으로 반환한다. 시리즈 정보가 잘못된 글이 있으면 빌드를 멈춘다. */
+export async function getWriting(): Promise<Entry[]> {
+  const all: Entry[] = [...(await getPublished('posts')), ...(await getPublished('study'))];
+  for (const e of all) {
+    const { series, seriesOrder } = e.data;
+    if (series && !(series in SERIES)) {
+      throw new Error(`${e.collection}/${e.id}: 시리즈 "${series}"가 src/data/taxonomy.ts의 SERIES에 없습니다.`);
+    }
+    if (series && seriesOrder === undefined) {
+      throw new Error(`${e.collection}/${e.id}: series를 쓰면 seriesOrder도 적어야 합니다.`);
+    }
+  }
+  return all.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+}
+
+/** 목록과 검색에 보이는 분류 이름. Study 글은 "카테고리 · Study"로 적는다. */
+export const categoryLabel = (entry: Entry) =>
+  CATEGORIES[entry.data.category].name + (entry.collection === 'study' ? ' · Study' : '');
+
+/** 한 시리즈의 글을 seriesOrder 순으로 반환한다. */
+export const seriesEntries = (all: Entry[], slug: string) =>
+  all.filter((e) => e.data.series === slug).sort((a, b) => a.data.seriesOrder! - b.data.seriesOrder!);
+
+/** 시리즈 진행 표시. 예: "진행 중 · 2/4", "완결 · 3편" */
+export function seriesProgress(slug: string, written: number) {
+  const { status, plannedTotal } = SERIES[slug];
+  if (status === 'complete') return `완결 · ${written}편`;
+  return `진행 중 · ${written}${plannedTotal && plannedTotal > written ? `/${plannedTotal}` : '편'}`;
 }
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -27,8 +58,7 @@ export const kindLabel = (kind: Kind) => (kind === 'posts' ? 'POST' : 'STUDY');
 export async function getRelated(entry: Entry, limit = 3): Promise<Entry[]> {
   const tags = new Set(entry.data.tags);
   if (tags.size === 0) return [];
-  const all: Entry[] = [...(await getPublished('posts')), ...(await getPublished('study'))];
-  return all
+  return (await getWriting())
     .filter((e) => !(e.collection === entry.collection && e.id === entry.id))
     .map((e) => ({ e, score: e.data.tags.filter((t) => tags.has(t)).length }))
     .filter((x) => x.score > 0)
