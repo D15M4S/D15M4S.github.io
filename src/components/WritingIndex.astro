@@ -1,0 +1,249 @@
+---
+// Writing 목록 페이지: 제목 + Post/Study 전환 + 카테고리 탭 + 연도별 목록.
+// /writing/(전체)과 /category/<slug>/가 함께 쓴다. 카테고리 탭은 정적 페이지 링크이다.
+// Post/Study 전환만 스크립트로 거른다(?kind=post|study). 스크립트가 없으면 전환 버튼이 숨고 전체 목록이 보인다.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostList from './PostList.astro';
+import { getWriting } from '../utils';
+import { CATEGORIES, CATEGORY_IDS, SERIES, type CategoryId } from '../data/taxonomy';
+
+interface Props {
+  category?: CategoryId;
+}
+const { category } = Astro.props;
+
+const all = await getWriting();
+const shown = category ? all.filter((e) => e.data.category === category) : all;
+const count = (id: CategoryId) => all.filter((e) => e.data.category === id).length;
+// 글이 없는 카테고리는 탭에 넣지 않는다.
+const tabs = [
+  { href: '/writing/', label: 'All', n: all.length, on: !category },
+  ...CATEGORY_IDS.filter((id) => count(id) > 0).map((id) => ({
+    href: `/category/${id}/`,
+    label: CATEGORIES[id].name,
+    n: count(id),
+    on: id === category,
+  })),
+];
+// 한 종류만 있으면 전환 버튼을 그리지 않는다.
+const hasBothKinds = new Set(shown.map((e) => e.collection)).size > 1;
+const seriesCount = Object.keys(SERIES).filter((slug) => all.some((e) => e.data.series === slug)).length;
+
+const title = category ? CATEGORIES[category].name : 'Writing';
+const description = category ? CATEGORIES[category].description : '작업하며 정리한 글과 공부 기록입니다.';
+---
+
+<BaseLayout title={title} description={description}>
+  <div class="reveal mt-2" data-writing>
+    <div class="top">
+      <div>
+        <h1>{title}</h1>
+        <p class="sub">
+          {description}
+          {category && <span>글 {shown.length}편.</span>}
+          {
+            !category && seriesCount > 0 && (
+              <a class="text-link" href="/series/">
+                시리즈 {seriesCount}개 보기
+              </a>
+            )
+          }
+        </p>
+      </div>
+      {
+        hasBothKinds && (
+          <div class="seg" role="group" aria-label="글 종류" data-seg>
+            <button type="button" data-kind="" aria-pressed="true">
+              All
+            </button>
+            <button type="button" data-kind="post" aria-pressed="false">
+              Post
+            </button>
+            <button type="button" data-kind="study" aria-pressed="false">
+              Study
+            </button>
+          </div>
+        )
+      }
+    </div>
+
+    <nav class="tabs" aria-label="카테고리">
+      {
+        tabs.map((tab) => (
+          <a href={tab.href} class:list={{ on: tab.on }} aria-current={tab.on ? 'page' : undefined} data-tab>
+            {tab.label}
+            <span class="n">{tab.n}</span>
+          </a>
+        ))
+      }
+    </nav>
+
+    <PostList posts={shown} byYear />
+    <p class="empty" data-empty hidden={shown.length > 0}>조건에 맞는 글이 없습니다.</p>
+  </div>
+  <noscript>
+    <style is:inline>
+      [data-seg] {
+        display: none;
+      }
+    </style>
+  </noscript>
+</BaseLayout>
+
+<script>
+  // Post/Study 전환. 주소의 ?kind= 값을 따르고, 누르면 주소를 바꾼다(새로고침 없음).
+  const KINDS = ['post', 'study'];
+  const current = () => {
+    const kind = new URLSearchParams(location.search).get('kind') ?? '';
+    return KINDS.includes(kind) ? kind : '';
+  };
+
+  function apply(root: HTMLElement, kind: string) {
+    root.querySelectorAll<HTMLElement>('[data-seg] button').forEach((b) => {
+      b.setAttribute('aria-pressed', String((b.dataset.kind ?? '') === kind));
+    });
+    let visible = 0;
+    root.querySelectorAll<HTMLElement>('li[data-kind]').forEach((li) => {
+      li.hidden = kind !== '' && li.dataset.kind !== kind;
+      if (!li.hidden) visible++;
+    });
+    root.querySelectorAll<HTMLElement>('[data-year]').forEach((group) => {
+      const n = group.querySelectorAll('li[data-kind]:not([hidden])').length;
+      group.hidden = n === 0;
+      group.querySelector('[data-year-count]')!.textContent = n + '편';
+    });
+    root.querySelector<HTMLElement>('[data-empty]')!.hidden = visible > 0;
+    // 카테고리 탭으로 옮겨도 고른 종류를 유지한다.
+    root.querySelectorAll<HTMLAnchorElement>('a[data-tab]').forEach((a) => {
+      a.href = a.pathname + (kind ? '?kind=' + kind : '');
+    });
+  }
+
+  // 아래 리스너는 document에 한 번만 건다(위임).
+  document.addEventListener('click', (e) => {
+    const button = (e.target as HTMLElement).closest<HTMLElement>('[data-seg] button');
+    const root = button?.closest<HTMLElement>('[data-writing]');
+    if (!button || !root) return;
+    const kind = button.dataset.kind ?? '';
+    history.replaceState(history.state, '', location.pathname + (kind ? '?kind=' + kind : ''));
+    apply(root, kind);
+  });
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector<HTMLElement>('[data-writing]');
+    if (root) apply(root, current());
+  });
+</script>
+
+<style>
+  .top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 28px;
+  }
+  h1 {
+    font-size: 32px;
+    letter-spacing: -0.03em;
+    line-height: 1.25;
+  }
+  .sub {
+    margin-top: 8px;
+    font-size: 14.5px;
+    color: var(--color-fg-3);
+  }
+  .sub .text-link {
+    margin-left: 6px;
+  }
+
+  /* Post/Study 전환 */
+  .seg {
+    display: flex;
+    flex: none;
+    padding: 2px;
+    border: 1px solid var(--color-line);
+    border-radius: 8px;
+    font-size: 13px;
+  }
+  .seg button {
+    padding: 4px 11px;
+    border-radius: 6px;
+    color: var(--color-fg-3);
+    cursor: pointer;
+    transition: color 0.15s;
+  }
+  .seg button:hover {
+    color: var(--color-fg);
+  }
+  .seg button[aria-pressed='true'] {
+    background: var(--color-surface);
+    color: var(--color-fg);
+    font-weight: 600;
+  }
+
+  /* 카테고리 탭 */
+  .tabs {
+    display: flex;
+    gap: 20px;
+    border-bottom: 1px solid var(--color-line);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .tabs a {
+    flex: none;
+    margin-bottom: -1px;
+    padding: 9px 0 10px;
+    border-bottom: 1.5px solid transparent;
+    font-size: 14px;
+    color: var(--color-fg-3);
+    white-space: nowrap;
+    transition: color 0.15s;
+  }
+  .tabs a:hover {
+    color: var(--color-fg);
+  }
+  .tabs a.on {
+    border-color: var(--color-fg);
+    color: var(--color-fg);
+    font-weight: 600;
+  }
+  .tabs .n {
+    margin-left: 5px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--color-fg-3);
+  }
+  .empty {
+    padding: 40px 0;
+    font-size: 14px;
+    color: var(--color-fg-3);
+  }
+
+  @media (max-width: 640px) {
+    .top {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    h1 {
+      font-size: 28px;
+    }
+    .tabs {
+      gap: 18px;
+      margin-inline: -20px;
+      padding-inline: 20px;
+    }
+    /* 터치 영역 */
+    .seg button {
+      padding: 8px 14px;
+    }
+    .tabs a {
+      padding: 12px 0 13px;
+    }
+  }
+</style>

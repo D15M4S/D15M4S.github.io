@@ -47,7 +47,7 @@ const hasToc = toc.length >= 3;
         // 커버는 frontmatter에 cover 이미지가 있을 때만 보인다.
         cover && (
           <div class="reveal reveal-2 mt-7" data-pagefind-ignore>
-            <Cover entry={entry} size="hero" eager />
+            <Cover entry={entry} />
           </div>
         )
       }

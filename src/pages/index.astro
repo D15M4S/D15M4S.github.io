@@ -2,14 +2,13 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostList from '../components/PostList.astro';
 import AsciiHero from '../components/AsciiHero.astro';
-import { getPublished, type Entry } from '../utils';
+import { getWriting } from '../utils';
 import { AUTHOR, LINKS } from '../consts';
 
 // 히어로 아래에는 글 목록 하나만 둔다: Posts와 Study를 합친 최신순, 최대 10편.
 const LIMIT = 10;
-const writing: Entry[] = [...(await getPublished('posts')), ...(await getPublished('study'))]
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0, LIMIT);
+const all = await getWriting();
+const writing = all.slice(0, LIMIT);
 const heroLinks = [
   { href: '/about/', label: 'About' },
   { href: LINKS.github, label: 'GitHub' },
@@ -46,14 +45,22 @@ const heroLinks = [
   </section>
 
   <section class="reveal reveal-2 mt-24 max-md:mt-16">
-    <div class="sec-head">
-      <h2 class="sec-label">Writing</h2>
-    </div>
-    {writing.length > 0 ? <PostList posts={writing} showKind /> : <p class="py-4 text-sm text-fg-3">아직 글이 없습니다.</p>}
-    <p class="more">
-      <a href="/posts/" class="sec-more">All posts &rarr;</a>
-      <a href="/study/" class="sec-more">All study &rarr;</a>
-    </p>
+    <h2 class="list-head">Writing</h2>
+    {
+      writing.length > 0 ? (
+        <>
+          <PostList posts={writing} />
+          <p class="more">
+            {all.length > LIMIT && `최근 글 ${LIMIT}편입니다. `}
+            <a class="text-link" href="/writing/">
+              전체 글 {all.length}편 보기<span class="ar" aria-hidden="true">&rarr;</span>
+            </a>
+          </p>
+        </>
+      ) : (
+        <p class="py-4 text-sm text-fg-3">아직 글이 없습니다.</p>
+      )
+    }
   </section>
 </BaseLayout>
 
@@ -72,12 +79,29 @@ const heroLinks = [
     text-decoration-color: var(--color-accent);
   }
 
-  /* 목록 아래의 전체 보기 링크 */
+  /* 목록 머리: 진한 선 */
+  .list-head {
+    padding-bottom: 13px;
+    border-bottom: 1px solid var(--color-fg);
+    font-size: 20px;
+    letter-spacing: -0.025em;
+    line-height: 1.3;
+  }
+
+  /* 목록 아래 문장형 링크 */
   .more {
-    display: flex;
-    justify-content: flex-end;
-    gap: 28px;
-    margin-top: 18px;
+    margin-top: 28px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--color-fg-3);
+  }
+  .more .ar {
+    display: inline-block;
+    margin-left: 3px;
+    transition: transform 0.2s;
+  }
+  .more a:hover .ar {
+    transform: translateX(3px);
   }
 
   /* 이름 위로 강조색 빛이 한 번 지나간다 */

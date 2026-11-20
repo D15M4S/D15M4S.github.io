@@ -1,106 +1,25 @@
 ---
-// 글 커버.
-// - frontmatter에 cover가 있으면 그 이미지를 쓴다.
-// - 없으면 홈·목록 썸네일(size="thumb")에서만 slug 해시로 만든 패턴을 그린다.
-//   글 상세(size="hero")에서는 아무것도 그리지 않는다.
+// 글 상세의 커버. frontmatter에 cover가 있을 때만 그린다.
 import { Image } from 'astro:assets';
-import { kindLabel, type Entry } from '../utils';
-import { coverCells, COVER_ALPHA, COVER_COLS, COVER_ROWS } from '../lib/cover';
+import type { Entry } from '../utils';
 
 interface Props {
   entry: Entry;
-  size: 'thumb' | 'hero';
-  eager?: boolean;
 }
 
-const { entry, size, eager = false } = Astro.props;
-const { cover, tags } = entry.data;
-const widths = { thumb: 224, hero: 1440 };
-const cells = !cover && size === 'thumb' ? coverCells(`${entry.collection}/${entry.id}`) : [];
+const { cover } = Astro.props.entry.data;
 ---
 
-{
-  cover ? (
-    <Image class:list={['cover', size]} src={cover} alt="" width={widths[size]} loading={eager ? 'eager' : 'lazy'} />
-  ) : (
-    size === 'thumb' && (
-      <span class="cover auto thumb" aria-hidden="true">
-        <svg viewBox={`0 0 ${COVER_COLS} ${COVER_ROWS}`} preserveAspectRatio="xMidYMid slice">
-          {cells.map((level, i) => (
-            <rect
-              x={(i % COVER_COLS) + 0.05}
-              y={Math.floor(i / COVER_COLS) + 0.05}
-              width="0.9"
-              height="0.9"
-              rx="0.08"
-              fill-opacity={COVER_ALPHA[level]}
-            />
-          ))}
-        </svg>
-        <span class="lbl kind">{kindLabel(entry.collection)}</span>
-        {tags[0] && <span class="lbl tag">{tags[0]}</span>}
-      </span>
-    )
-  )
-}
+{cover && <Image class="cover" src={cover} alt="" width={1440} loading="eager" />}
 
 <style>
   .cover {
     display: block;
     width: 100%;
+    aspect-ratio: 2 / 1;
     border: 1px solid var(--color-line);
     border-radius: 10px;
     object-fit: cover;
     overflow: hidden;
-  }
-  .cover.thumb {
-    width: 112px;
-    height: 70px;
-    border-radius: 8px;
-  }
-  .cover.hero {
-    aspect-ratio: 2 / 1;
-  }
-  @media (max-width: 767px) {
-    .cover.thumb {
-      width: 76px;
-      height: 76px;
-    }
-  }
-
-  .auto {
-    position: relative;
-    background: var(--color-cover);
-    border-color: transparent;
-  }
-  .auto svg {
-    display: block;
-    width: 100%;
-    height: 100%;
-    fill: var(--color-accent);
-  }
-  .lbl {
-    position: absolute;
-    padding: 0 4px;
-    border-radius: 3px;
-    background: var(--color-cover);
-    font-family: var(--font-mono);
-    font-size: 11px;
-    line-height: 15px;
-    letter-spacing: 0.03em;
-    color: var(--color-accent);
-  }
-  .lbl.kind {
-    left: 4px;
-    top: 4px;
-    font-weight: 700;
-  }
-  .lbl.tag {
-    right: 4px;
-    bottom: 4px;
-    max-width: calc(100% - 8px);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 </style>

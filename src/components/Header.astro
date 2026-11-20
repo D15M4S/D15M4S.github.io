@@ -3,13 +3,15 @@ import { books } from '../data/books';
 
 const path = Astro.url.pathname;
 const nav = [
-  { href: '/posts/', label: 'Posts' },
-  { href: '/study/', label: 'Study' },
+  { href: '/writing/', label: 'Writing' },
   // 책 목록이 비어 있으면 메뉴에서 숨긴다(빌드 시 판단).
   ...(books.length > 0 ? [{ href: '/bookshelf/', label: 'Bookshelf' }] : []),
   { href: '/about/', label: 'About' },
 ];
-const isActive = (href: string) => path.startsWith(href.replace(/\/$/, ''));
+// 글 목록, 분류, 글 상세는 모두 Writing에 속한다.
+const WRITING = ['/writing', '/category', '/series', '/tags', '/posts', '/study'];
+const isActive = (href: string) =>
+  href === '/writing/' ? WRITING.some((p) => path.startsWith(p)) : path.startsWith(href.replace(/\/$/, ''));
 ---
 
 <header class="site-header">

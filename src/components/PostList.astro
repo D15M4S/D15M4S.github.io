@@ -1,52 +1,177 @@
 ---
-// 글 행 목록: 날짜 | 제목 + 두 줄 요약 | 썸네일. 홈과 Posts 페이지가 함께 쓴다.
-import Cover from './Cover.astro';
-import { kindLabel, type Entry } from '../utils';
+// 글 행 목록: 제목 + 한 줄 부제 | 오른쪽에 날짜와 카테고리. 홈, Writing, 카테고리, 태그, 시리즈 목록이 함께 쓴다.
+// 640px 이하에서는 오른쪽 열이 부제 아래 "날짜 · 카테고리" 한 줄로 접힌다.
+import { categoryLabel, formatDate, type Entry } from '../utils';
 
 interface Props {
   posts: Entry[];
-  /** Posts와 Study를 한 목록에 섞을 때 날짜 옆에 종류(POST/STUDY)를 붙인다. */
-  showKind?: boolean;
+  /** 연도별로 묶고 연도 머리줄(연도, 편 수)을 붙인다. */
+  byYear?: boolean;
 }
-const { posts, showKind = false } = Astro.props;
-const iso = (d: Date) => d.toISOString().slice(0, 10);
+const { posts, byYear = false } = Astro.props;
+
+const groups = new Map<number, Entry[]>();
+for (const post of posts) {
+  const year = post.data.date.getFullYear();
+  groups.set(year, [...(groups.get(year) ?? []), post]);
+}
+const sections: [number | null, Entry[]][] = byYear ? [...groups] : [[null, posts]];
 ---
 
-<ul>
-  {
-    posts.map((post) => (
-      <li class="border-b border-line">
-        <a href={`/${post.collection}/${post.id}/`} class="post-row group flex items-center gap-6 py-4 max-md:gap-4">
-          <span class="w-[86px] flex-none self-start pt-[3px] font-mono text-[11px] tracking-wide text-fg-3 max-md:hidden">
-            <time class="block" datetime={post.data.date.toISOString()}>{iso(post.data.date)}</time>
-            {showKind && <span class="mt-1 block tracking-[0.08em]">{kindLabel(post.collection)}</span>}
+{
+  sections.map(([year, entries]) => {
+    const list = (
+      <ul>
+        {entries.map((post) => (
+          <li data-kind={post.collection === 'posts' ? 'post' : 'study'}>
+            <a href={`/${post.collection}/${post.id}/`} class:list={['row', post.data.featured && 'feat']}>
+              <span class="t">{post.data.title}</span>
+              <time class="w mono" datetime={post.data.date.toISOString()}>
+                {formatDate(post.data.date)}
+              </time>
+              <span class="s">{post.data.description}</span>
+              <span class="c">{categoryLabel(post)}</span>
+              {post.data.featured && <span class="sr-only">대표글</span>}
+            </a>
+          </li>
+        ))}
+      </ul>
+    );
+    return year === null ? (
+      list
+    ) : (
+      <section class="year" data-year>
+        <h2 class="year-head">
+          {year}
+          <span class="mono" data-year-count>
+            {entries.length}편
           </span>
-          <span class="min-w-0 flex-1">
-            <span class="mb-1 hidden font-mono text-[11px] text-fg-3 max-md:block">
-              <time datetime={post.data.date.toISOString()}>{iso(post.data.date)}</time>
-              {showKind && <span class="ml-2 tracking-[0.08em]">{kindLabel(post.collection)}</span>}
-            </span>
-            <span class="block text-[15px] leading-snug font-semibold text-fg transition-colors group-hover:text-accent">
-              {post.data.title}
-            </span>
-            <span class="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-fg-2 max-md:line-clamp-1">
-              {post.data.description}
-            </span>
-          </span>
-          <span class="thumb flex-none">
-            <Cover entry={post} size="thumb" />
-          </span>
-        </a>
-      </li>
-    ))
-  }
-</ul>
+        </h2>
+        {list}
+      </section>
+    );
+  })
+}
 
 <style>
-  .thumb {
-    transition: transform 0.2s ease;
+  .mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--color-fg-3);
   }
-  .post-row:hover .thumb {
-    transform: translateY(-2px);
+
+  /* 연도 머리줄: 진한 선 */
+  .year-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-top: 44px;
+    padding-bottom: 11px;
+    border-bottom: 1px solid var(--color-fg);
+    font-size: 16px;
+    letter-spacing: -0.01em;
+  }
+  .year:first-of-type .year-head {
+    margin-top: 36px;
+  }
+
+  .row {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 36px;
+    align-items: baseline;
+    padding: 17px 0 18px;
+    border-bottom: 1px solid var(--color-line);
+  }
+  .t {
+    font-size: 17px;
+    font-weight: 650;
+    letter-spacing: -0.022em;
+    line-height: 1.45;
+    color: var(--color-fg);
+    transition: color 0.15s;
+  }
+  .s {
+    margin-top: 4px;
+    overflow: hidden;
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: var(--color-fg-2);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .w {
+    text-align: right;
+  }
+  .c {
+    font-size: 12.5px;
+    color: var(--color-fg-3);
+    text-align: right;
+  }
+  .row:hover .t {
+    color: var(--color-accent);
+  }
+
+  /* 대표글 점: 행 왼쪽 여백, 제목 첫 줄의 가운데 높이 */
+  .feat::before {
+    content: '';
+    position: absolute;
+    left: -17px;
+    top: calc(17px + 17px * 1.45 / 2 - 3px);
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-accent);
+  }
+
+  @media (max-width: 760px) {
+    .feat::before {
+      left: -13px;
+      width: 5px;
+      height: 5px;
+    }
+  }
+  @media (max-width: 640px) {
+    .row {
+      grid-template-columns: auto minmax(0, 1fr);
+      column-gap: 0;
+      padding: 15px 0 16px;
+    }
+    .t {
+      grid-column: 1 / -1;
+      order: 1;
+      font-size: 16.5px;
+    }
+    .s {
+      grid-column: 1 / -1;
+      order: 2;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      white-space: normal;
+    }
+    .w {
+      order: 3;
+      margin-top: 7px;
+      font-size: 11.5px;
+      text-align: left;
+    }
+    .c {
+      order: 4;
+      margin-top: 7px;
+      font-size: 12px;
+      text-align: left;
+    }
+    .c::before {
+      content: '·';
+      margin: 0 7px;
+    }
+    .feat::before {
+      top: calc(15px + 16.5px * 1.45 / 2 - 2.5px);
+    }
   }
 </style>

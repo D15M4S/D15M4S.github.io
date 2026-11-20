@@ -1,0 +1,22 @@
+---
+// 옮긴 주소를 새 주소로 넘기는 정적 페이지(meta refresh). GitHub Pages는 서버 리다이렉트를 쓸 수 없다.
+interface Props {
+  to: string;
+}
+const { to } = Astro.props;
+---
+
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>페이지를 옮겼습니다</title>
+    <meta http-equiv="refresh" content={`0;url=${to}`} />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={new URL(to, Astro.site ?? Astro.url)} />
+  </head>
+  <body>
+    <p>이 페이지는 <a href={to}>{to}</a>로 옮겼습니다.</p>
+  </body>
+</html>

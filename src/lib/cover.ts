@@ -1,6 +1,6 @@
 /**
  * 자동 커버 패턴. 글 slug의 해시로 16×10 셀 attention 히트맵을 만든다.
- * 같은 slug는 항상 같은 그림이 나온다. 홈 썸네일(Cover.astro), OG 이미지, 책 대체 표지가 함께 쓴다.
+ * 같은 slug는 항상 같은 그림이 나온다. OG 이미지와 책 대체 표지가 함께 쓴다.
  */
 export const COVER_COLS = 16;
 export const COVER_ROWS = 10;

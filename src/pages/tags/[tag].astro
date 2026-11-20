@@ -1,17 +1,16 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getPublished, formatDate, kindLabel, type Entry } from '../../utils';
+import PostList from '../../components/PostList.astro';
+import { getWriting } from '../../utils';
 
 export async function getStaticPaths() {
-  const all: Entry[] = [...(await getPublished('posts')), ...(await getPublished('study'))];
+  const all = await getWriting();
   const tags = [...new Set(all.flatMap((e) => e.data.tags))];
   return tags.map((tag) => ({
     params: { tag },
     props: {
       tag,
-      entries: all
-        .filter((e) => e.data.tags.includes(tag))
-        .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()),
+      entries: all.filter((e) => e.data.tags.includes(tag)),
     },
   }));
 }
@@ -21,18 +20,8 @@ const { tag, entries } = Astro.props;
 
 <BaseLayout title={`#${tag}`} description={`${tag} 태그가 붙은 글`}>
   <h1 class="reveal mt-2 mb-3 text-[32px] tracking-[-0.03em]">#{tag}</h1>
-  <p class="reveal mb-10 text-[14.5px] text-fg-3">{entries.length}개의 글</p>
-  <ul class="line-list reveal reveal-2 border-t border-line">
-    {
-      entries.map((e) => (
-        <li>
-          <a href={`/${e.collection}/${e.id}/`}>
-            <time datetime={e.data.date.toISOString()}>{formatDate(e.data.date)}</time>
-            <span class="kind">{kindLabel(e.collection)}</span>
-            <span class="t">{e.data.title}</span>
-          </a>
-        </li>
-      ))
-    }
-  </ul>
+  <p class="reveal text-[14.5px] text-fg-3">이 태그가 붙은 글 {entries.length}편입니다.</p>
+  <div class="reveal reveal-2">
+    <PostList posts={entries} byYear />
+  </div>
 </BaseLayout>

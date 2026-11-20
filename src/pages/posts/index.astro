@@ -1,21 +1,6 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import PostList from '../../components/PostList.astro';
-import { getPublished } from '../../utils';
-
-const posts = await getPublished('posts');
+// 예전 목록 주소. Writing으로 넘긴다. 글 상세 주소(/posts/<slug>/)는 그대로다.
+import RedirectLayout from '../../layouts/RedirectLayout.astro';
 ---
 
-<BaseLayout title="Posts" description="정리한 기술 글 목록">
-  <h1 class="reveal mt-2 mb-3 text-[32px] tracking-[-0.03em]">Posts</h1>
-  <p class="reveal mb-10 text-[14.5px] text-fg-3">문제, 시도한 방법, 결과를 한 편으로 정리한 글입니다.</p>
-  {
-    posts.length > 0 ? (
-      <div class="reveal reveal-2 border-t border-line">
-        <PostList posts={posts} />
-      </div>
-    ) : (
-      <p class="text-sm text-fg-3">아직 글이 없습니다.</p>
-    )
-  }
-</BaseLayout>
+<RedirectLayout to="/writing/" />
