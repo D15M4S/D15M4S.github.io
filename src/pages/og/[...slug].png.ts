@@ -8,12 +8,13 @@ import { getPublished, kindLabel, type Entry } from '../../utils';
 import { coverSvg } from '../../lib/cover';
 import { SITE_TITLE, AUTHOR, ROLE } from '../../consts';
 
-interface Props {
+// interface가 아니라 type으로 둔다. Astro의 GetStaticPaths는 props에 인덱스 시그니처를 요구한다.
+type Props = {
   slug: string;
   title: string;
   label: string;
   tag?: string;
-}
+};
 
 export const getStaticPaths: GetStaticPaths = async () => {
   const entries: Entry[] = [...(await getPublished('posts')), ...(await getPublished('study'))];
