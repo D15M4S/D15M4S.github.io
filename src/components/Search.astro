@@ -6,7 +6,7 @@
   <div class="panel">
     <div class="field">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
-      <input id="search-input" type="search" placeholder="글 검색" autocomplete="off" spellcheck="false" />
+      <input id="search-input" type="search" placeholder="글 검색" aria-label="글 검색" autocomplete="off" spellcheck="false" />
       <kbd>Esc</kbd>
     </div>
     <p id="search-status" class="status" aria-live="polite"></p>
@@ -34,7 +34,8 @@
 
   let pagefind: Pagefind | null = null;
   let failed = false;
-  const NO_INDEX = '검색 인덱스가 없습니다. npm run build 후 npm run preview에서 검색할 수 있습니다.';
+  // 개발 서버(npm run dev)에는 인덱스가 없어서 이 문구가 보인다. 검색은 npm run build 뒤 npm run preview에서 확인한다.
+  const NO_INDEX = '검색을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.';
 
   async function load() {
     if (pagefind) return pagefind;
@@ -99,6 +100,8 @@
     if (e.target === input()) run(input().value.trim());
   });
   document.addEventListener('keydown', (e) => {
+    // 한글 조합 중에 누른 키(Enter, 방향키)는 조합을 끝내는 키이므로 넘긴다.
+    if (e.isComposing) return;
     const d = dialog();
     if (!d) return;
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {

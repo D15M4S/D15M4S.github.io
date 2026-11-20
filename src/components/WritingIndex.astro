@@ -129,6 +129,8 @@ const description = topic ? TOPICS[topic].description : '작업하며 정리한 
   };
 
   function apply(root: HTMLElement, kind: string) {
+    // 전환 버튼이 없는 목록(한 종류만 있는 주제)은 주소에 ?kind=가 있어도 거르지 않는다.
+    if (!root.querySelector('[data-seg]')) kind = '';
     root.querySelectorAll<HTMLElement>('[data-seg] button').forEach((b) => {
       b.setAttribute('aria-pressed', String((b.dataset.kind ?? '') === kind));
     });
