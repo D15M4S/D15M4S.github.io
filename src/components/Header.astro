@@ -232,10 +232,10 @@ const isActive = (href: string) =>
   .icon-sun {
     display: none;
   }
-  :global(:root[data-theme='dark']) .icon-sun {
+  :global(:root:not([data-theme='light'])) .icon-sun {
     display: block;
   }
-  :global(:root[data-theme='dark']) .icon-moon {
+  :global(:root:not([data-theme='light'])) .icon-moon {
     display: none;
   }
   .menu {

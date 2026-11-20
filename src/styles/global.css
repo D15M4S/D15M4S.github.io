@@ -1,20 +1,19 @@
 @import 'tailwindcss';
 
-/* 다크 모드는 시스템 설정이 아니라 토글(data-theme="dark") 기준이다. 기본은 라이트. */
-@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
-
 /* ---- 디자인 토큰: 색과 글꼴은 여기서만 바꾼다 ----
-   UI는 흑백이다. 강조색이 없고, 위계와 상태는 명도, 굵기, 밑줄, 선으로 나타낸다. */
+   UI는 흑백이다. 강조색이 없고, 위계와 상태는 명도, 굵기, 밑줄, 선으로 나타낸다.
+   기본은 다크이다. 스크립트가 꺼져 있어도 다크로 보인다. 시스템 설정은 보지 않는다.
+   라이트는 헤더 토글이 붙이는 data-theme="light"에서만 아래 값으로 덮어쓴다. */
 @theme static {
-  --color-bg: #ffffff;
-  --color-fg: #20262d; /* 제목, 강조 본문 */
-  --color-fg-2: #4a5560; /* 본문, 요약 */
-  --color-fg-3: #66707a; /* 날짜, 라벨. 흰 배경과 surface 위에서 4.5:1 이상 */
-  --color-line: #ececec;
-  --color-surface: #f6f7f8;
-  --color-cover: #f1f2f4; /* 책 대체 표지 바탕 */
-  --color-code-bg: #f6f7f8; /* 코드 블록 바탕 = surface */
-  --shadow-scroll: rgb(0 0 0 / 0.13); /* 가로 스크롤 표시 그림자 */
+  --color-bg: #141517;
+  --color-fg: #e8e9eb; /* 제목, 강조 본문 */
+  --color-fg-2: #b4b9bf; /* 본문, 요약 */
+  --color-fg-3: #8b929a; /* 날짜, 라벨. 바탕과 surface 위에서 4.5:1 이상 */
+  --color-line: #2a2c30;
+  --color-surface: #1e2023;
+  --color-cover: #202226; /* 책 대체 표지 바탕 */
+  --color-code-bg: #1e2023; /* 코드 블록 바탕 = surface */
+  --shadow-scroll: rgb(0 0 0 / 0.55); /* 가로 스크롤 표시 그림자 */
 
   --font-sans: 'Pretendard Variable', Pretendard, 'Pretendard Fallback', -apple-system, BlinkMacSystemFont, system-ui,
     'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
@@ -51,22 +50,22 @@
   unicode-range: U+0021-007E;
 }
 
-:root[data-theme='dark'] {
-  --color-bg: #141517;
-  --color-fg: #e8e9eb;
-  --color-fg-2: #b4b9bf;
-  --color-fg-3: #8b929a;
-  --color-line: #2a2c30;
-  --color-surface: #1e2023;
-  --color-cover: #202226;
-  --color-code-bg: #1e2023;
-  --shadow-scroll: rgb(0 0 0 / 0.55);
-  color-scheme: dark;
+:root[data-theme='light'] {
+  --color-bg: #ffffff;
+  --color-fg: #20262d;
+  --color-fg-2: #4a5560;
+  --color-fg-3: #66707a;
+  --color-line: #ececec;
+  --color-surface: #f6f7f8;
+  --color-cover: #f1f2f4;
+  --color-code-bg: #f6f7f8;
+  --shadow-scroll: rgb(0 0 0 / 0.13);
+  color-scheme: light;
 }
 
 @layer base {
   html {
-    color-scheme: light;
+    color-scheme: dark;
     -webkit-text-size-adjust: 100%;
   }
   body {
@@ -185,10 +184,6 @@
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--color-fg-3);
-  }
-  .meta-line .dot {
-    margin: 0 0.6em;
-    opacity: 0.6;
   }
 
   /* 촘촘한 한 줄 목록 (Study, 태그, 관련 글) */
@@ -434,8 +429,8 @@
   }
 }
 
-/* Shiki dual theme: 다크일 때 글자색만 --shiki-dark 값으로 바꾼다. 바탕은 --color-code-bg를 쓴다. */
-:root[data-theme='dark'] .astro-code,
-:root[data-theme='dark'] .astro-code span {
+/* Shiki dual theme: 라이트가 아니면 글자색을 --shiki-dark 값으로 바꾼다. 바탕은 --color-code-bg를 쓴다. */
+:root:not([data-theme='light']) .astro-code,
+:root:not([data-theme='light']) .astro-code span {
   color: var(--shiki-dark) !important;
 }

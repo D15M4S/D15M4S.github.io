@@ -200,7 +200,7 @@
     /* 눈의 색. 스크립트가 이 값을 읽는다. */
     color: var(--color-fg-3);
   }
-  :global(:root[data-theme='dark']) canvas {
+  :global(:root:not([data-theme='light'])) canvas {
     color: var(--color-fg-2);
   }
 </style>

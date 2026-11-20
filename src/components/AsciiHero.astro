@@ -225,7 +225,7 @@ import { treeFrame, TREE_PITCH } from '../lib/tree';
   .ascii-box {
     --gold: #c8a24a;
   }
-  :global(:root[data-theme='dark']) .ascii-box {
+  :global(:root:not([data-theme='light'])) .ascii-box {
     --gold: #ecc86a;
   }
   .ascii-hero.tree :global(.g) {
@@ -249,13 +249,13 @@ import { treeFrame, TREE_PITCH } from '../lib/tree';
     color: color-mix(in srgb, var(--color-fg-3) 60%, var(--color-bg));
   }
   /* 다크에서는 가지를 조금 가라앉혀 전구와 별이 밤의 불빛처럼 보이게 한다 */
-  :global(:root[data-theme='dark']) .ascii-hero.tree :global(.h) {
+  :global(:root:not([data-theme='light'])) .ascii-hero.tree :global(.h) {
     color: color-mix(in srgb, var(--color-fg-2) 88%, var(--color-bg));
   }
-  :global(:root[data-theme='dark']) .ascii-hero.tree :global(.m) {
+  :global(:root:not([data-theme='light'])) .ascii-hero.tree :global(.m) {
     color: color-mix(in srgb, var(--color-fg-3) 80%, var(--color-bg));
   }
-  :global(:root[data-theme='dark']) .ascii-hero.tree :global(.d) {
+  :global(:root:not([data-theme='light'])) .ascii-hero.tree :global(.d) {
     color: color-mix(in srgb, var(--color-fg-3) 45%, var(--color-bg));
   }
 </style>
