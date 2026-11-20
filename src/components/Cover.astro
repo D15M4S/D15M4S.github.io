@@ -1,48 +1,46 @@
 ---
-// 글 커버. frontmatter에 cover가 있으면 그 이미지를, 없으면 제목을 넣은 단색 커버를 만든다.
+// 글 커버.
+// - frontmatter에 cover가 있으면 그 이미지를 쓴다.
+// - 없으면 홈·목록 썸네일(size="thumb")에서만 slug 해시로 만든 패턴을 그린다.
+//   글 상세(size="hero")에서는 아무것도 그리지 않는다.
 import { Image } from 'astro:assets';
-import { formatDate, kindLabel, type Entry } from '../utils';
+import { kindLabel, type Entry } from '../utils';
+import { coverCells, COVER_ALPHA, COVER_COLS, COVER_ROWS } from '../lib/cover';
 
 interface Props {
   entry: Entry;
-  size: 'thumb' | 'card' | 'hero';
+  size: 'thumb' | 'hero';
   eager?: boolean;
 }
 
 const { entry, size, eager = false } = Astro.props;
-const { title, cover, date, tags } = entry.data;
-const widths = { thumb: 192, card: 720, hero: 1440 };
-
-// 제목으로 세 가지 커버 색 중 하나를 고른다(같은 글은 항상 같은 색).
-let hash = 0;
-for (const ch of title) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
-const tone = `var(--color-cover-${(hash % 3) + 1})`;
-const label = tags[0] ? `#${tags[0]}` : kindLabel(entry.collection);
+const { cover, tags } = entry.data;
+const widths = { thumb: 224, hero: 1440 };
+const cells = !cover && size === 'thumb' ? coverCells(`${entry.collection}/${entry.id}`) : [];
 ---
 
 {
   cover ? (
-    <Image
-      class:list={['cover', size]}
-      src={cover}
-      alt=""
-      width={widths[size]}
-      loading={eager ? 'eager' : 'lazy'}
-    />
+    <Image class:list={['cover', size]} src={cover} alt="" width={widths[size]} loading={eager ? 'eager' : 'lazy'} />
   ) : (
-    <div class:list={['cover', 'auto', size]} style={`--tone:${tone}`} aria-hidden="true">
-      {size === 'thumb' ? (
-        <span class="thumb-label">{label}</span>
-      ) : (
-        <>
-          <span class="top">
-            {kindLabel(entry.collection)} · {formatDate(date)}
-          </span>
-          <span class="title">{title}</span>
-          <span class="corner">{label}</span>
-        </>
-      )}
-    </div>
+    size === 'thumb' && (
+      <span class="cover auto thumb" aria-hidden="true">
+        <svg viewBox={`0 0 ${COVER_COLS} ${COVER_ROWS}`} preserveAspectRatio="xMidYMid slice">
+          {cells.map((level, i) => (
+            <rect
+              x={(i % COVER_COLS) + 0.05}
+              y={Math.floor(i / COVER_COLS) + 0.05}
+              width="0.9"
+              height="0.9"
+              rx="0.08"
+              fill-opacity={COVER_ALPHA[level]}
+            />
+          ))}
+        </svg>
+        <span class="lbl kind">{kindLabel(entry.collection)}</span>
+        {tags[0] && <span class="lbl tag">{tags[0]}</span>}
+      </span>
+    )
   )
 }
 
@@ -56,72 +54,53 @@ const label = tags[0] ? `#${tags[0]}` : kindLabel(entry.collection);
     overflow: hidden;
   }
   .cover.thumb {
-    width: 88px;
-    height: 58px;
-    border-radius: 6px;
-  }
-  .cover.card {
-    aspect-ratio: 16 / 9;
+    width: 112px;
+    height: 70px;
+    border-radius: 8px;
   }
   .cover.hero {
     aspect-ratio: 2 / 1;
   }
+  @media (max-width: 767px) {
+    .cover.thumb {
+      width: 76px;
+      height: 76px;
+    }
+  }
 
   .auto {
     position: relative;
-    background-color: var(--tone);
-    /* 점 격자 무늬 (그라데이션 없이 SVG 패턴) */
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Ccircle cx='1.5' cy='1.5' r='1' fill='%239b1c1c' fill-opacity='0.16'/%3E%3C/svg%3E");
-    color: var(--color-fg);
+    background: var(--color-cover);
+    border-color: transparent;
   }
-  :global(:root[data-theme='dark']) .auto {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Ccircle cx='1.5' cy='1.5' r='1' fill='%23f47067' fill-opacity='0.18'/%3E%3C/svg%3E");
+  .auto svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: var(--color-accent);
   }
-  .thumb-label {
+  .lbl {
     position: absolute;
-    left: 8px;
-    bottom: 6px;
-    font-family: var(--font-mono);
-    font-size: 9.5px;
-    letter-spacing: 0.04em;
-    color: var(--color-accent);
-  }
-  .top,
-  .corner {
-    position: absolute;
+    padding: 0 4px;
+    border-radius: 3px;
+    background: var(--color-cover);
     font-family: var(--font-mono);
     font-size: 11px;
-    letter-spacing: 0.08em;
-    color: var(--color-fg-3);
-  }
-  .corner {
+    line-height: 15px;
+    letter-spacing: 0.03em;
     color: var(--color-accent);
   }
-  .top {
-    left: 6%;
-    top: 9%;
-  }
-  .corner {
-    right: 6%;
-    bottom: 9%;
-  }
-  .title {
-    position: absolute;
-    left: 6%;
-    right: 6%;
-    bottom: 22%;
+  .lbl.kind {
+    left: 4px;
+    top: 4px;
     font-weight: 700;
-    letter-spacing: -0.03em;
-    line-height: 1.3;
-    font-size: 26px;
-    color: var(--color-fg);
   }
-  .hero .title {
-    font-size: clamp(24px, 4.6vw, 38px);
-  }
-  @media (max-width: 520px) {
-    .card .title {
-      font-size: 20px;
-    }
+  .lbl.tag {
+    right: 4px;
+    bottom: 4px;
+    max-width: calc(100% - 8px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 </style>
