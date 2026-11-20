@@ -13,12 +13,12 @@ npm run preview  # 빌드 결과 미리보기 (검색은 여기서만 동작)
 
 ## 글 쓰기
 
-글은 두 종류다.
+글은 두 종류다. 두 종류 모두 메뉴의 Writing(`/writing/`)에 모인다.
 
 | 종류 | 폴더 | 용도 | 노출 |
 | --- | --- | --- | --- |
-| Posts | `src/content/posts/` | 정리한 글 | 홈, `/posts`, RSS |
-| Study | `src/content/study/` | 공부 기록, 짧은 글 | 홈, `/study` |
+| Post | `src/content/posts/` | 정리한 글 | 홈, `/writing/`, RSS |
+| Study | `src/content/study/` | 공부 기록, 짧은 글 | 홈, `/writing/` (카테고리 옆에 Study 표시) |
 
 1. 해당 폴더에 `.md`(또는 `.mdx`) 파일을 만든다. 파일 이름이 URL이 된다. 예: `src/content/posts/vllm-benchmark.md` → `/posts/vllm-benchmark/`
 2. 파일 맨 위에 frontmatter를 쓴다. `_template.md`를 복사하면 편하다.
@@ -29,13 +29,32 @@ title: 'vLLM 벤치마크 정리'
 description: '목록에 보이는 한 줄 설명'
 date: 2026-11-20
 updated: 2026-11-25   # 선택
-tags: ['vllm', 'serving']
+category: llm-serving # 필수. 아래 "분류" 참고
+tags: ['vllm', 'benchmark']  # 0~4개, 소문자 영어
+series: vllm-benchmark     # 선택. 시리즈 slug
+seriesOrder: 1             # 선택. 시리즈 안의 순서(series를 쓰면 필수)
+featured: true             # 선택. 대표글. 목록에서 행 왼쪽에 점이 붙는다
 draft: false          # 생략하면 false
-cover: ./images/cover.png  # 선택. 목록 썸네일과 글 위쪽에 보인다(md 파일 기준 상대 경로)
+cover: ./images/cover.png  # 선택. 글 위쪽에 보인다(md 파일 기준 상대 경로)
 ---
 ```
 
 3. `npm run dev`로 확인한다.
+
+### 분류
+
+분류는 세 가지다. 표시 이름과 설명은 `src/data/taxonomy.ts`에 있다.
+
+- **카테고리**(필수, 글마다 하나): `llm-serving`(LLM Serving), `infra-k8s`(Infra & K8s), `open-source`(Open Source),
+  `paper`(Paper), `deep-learning`(Deep Learning), `notes`(Notes). 주소는 `/category/<slug>/`이다.
+  글이 없는 카테고리는 탭과 페이지가 만들어지지 않는다.
+- **시리즈**(선택): 여러 편으로 이어지는 글 묶음. 먼저 `src/data/taxonomy.ts`의 `SERIES`에 slug, 제목, 설명,
+  `status`(`ongoing` 또는 `complete`), `plannedTotal`(선택, 계획한 전체 편 수)을 등록한다. 그다음 글에 `series`와
+  `seriesOrder`를 적는다. 주소는 `/series/`(목록)와 `/series/<slug>/`이다. 글 상세에는 제목 아래에 시리즈 이름,
+  현재 편/전체 편, 편 목록이 나오고 글 끝에 이전·다음 편 링크가 나온다. `plannedTotal`이 쓴 편보다 크면 남은 편이
+  "예정"으로 보인다. 등록한 시리즈에 글이 없으면 시리즈 페이지와 링크는 만들어지지 않는다.
+- **태그**(선택): 카테고리보다 좁은 주제. 규칙은 0~4개, 소문자 영어(여러 단어는 `-`로 잇는다). 예: `vllm`, `kv-cache`.
+  주소는 `/tags/<tag>/`이다.
 
 ### draft
 
@@ -89,11 +108,17 @@ import Benchmark from '../../components/Benchmark.astro';
 - `best: 'min'`은 낮을수록 좋은 열, `best: 'max'`는 높을수록 좋은 열이다.
 - `digits`는 소수 자릿수이다.
 
-## 홈 구성
+## 홈과 목록
 
-- 히어로 아래에는 "Writing" 목록 하나만 있다. Posts와 Study를 합쳐 최신순으로 최대 10편을 보여 준다(종류 라벨 포함).
-- 목록 아래의 링크로 Posts 전체와 Study 전체를 본다.
-- 편 수는 `src/pages/index.astro`의 `LIMIT`에서 바꾼다.
+- 홈의 히어로 아래에는 "Writing" 목록 하나만 있다. Post와 Study를 합쳐 최신순으로 최대 10편을 보여 준다.
+  편 수는 `src/pages/index.astro`의 `LIMIT`에서 바꾼다. 목록 아래의 링크로 `/writing/`에 간다.
+- 행은 제목, 한 줄 부제(`description`), 오른쪽의 날짜와 카테고리로 이루어진다(`src/components/PostList.astro`).
+  썸네일은 없다. 640px 이하에서는 날짜와 카테고리가 부제 아래 한 줄로 접힌다.
+- `/writing/`은 전체 글을 연도별로 묶어 보여 준다(`src/components/WritingIndex.astro`). 카테고리 탭은
+  `/category/<slug>/` 페이지로 가는 링크이다. Post/Study 전환은 스크립트로 거르고 주소에 `?kind=post|study`를 붙인다.
+  스크립트가 꺼져 있으면 전환 버튼이 숨고 전체 목록이 보인다.
+- 예전 목록 주소 `/posts/`, `/study/`는 `/writing/`, `/writing/?kind=study`로 넘어가는 페이지이다
+  (`src/layouts/RedirectLayout.astro`, meta refresh). 글 상세 주소 `/posts/<slug>/`, `/study/<slug>/`는 그대로다.
 
 ## Bookshelf
 
@@ -123,9 +148,8 @@ import Benchmark from '../../components/Benchmark.astro';
 
 ## 커버와 OG 이미지
 
-frontmatter에 `cover`가 없으면 목록 썸네일에 자동 커버가 그려진다. 글 주소(slug)의 해시로 16×10 칸 히트맵을 만들기 때문에
-글마다 다르고 항상 같은 그림이 나온다(`src/lib/cover.ts`, `src/components/Cover.astro`).
-자동 커버는 목록 썸네일과 OG 이미지에만 쓴다. 글 상세에는 `cover`가 있을 때만 그림이 보인다.
+frontmatter에 `cover`가 있으면 글 상세의 제목 아래에 그 그림이 보인다(`src/components/Cover.astro`). 목록에는 그림이 없다.
+OG 이미지의 오른쪽 무늬는 글 주소(slug)의 해시로 만든 히트맵이다. 글마다 다르고 항상 같은 그림이 나온다(`src/lib/cover.ts`).
 
 OG 이미지(1200×630 PNG)는 빌드 때 글마다 만든다(`src/pages/og/[...slug].png.ts`, satori + resvg).
 결과는 `dist/og/posts/<slug>.png`, `dist/og/study/<slug>.png`, 기본 이미지는 `dist/og/default.png`이다.
