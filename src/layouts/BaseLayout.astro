@@ -1,19 +1,27 @@
 ---
 import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Search from '../components/Search.astro';
-import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
+import { SITE_TITLE, SITE_DESCRIPTION, AUTHOR } from '../consts';
 
 interface Props {
   title?: string;
   description?: string;
   type?: 'website' | 'article';
+  /** OG 이미지 경로. 없으면 기본 이미지(/og/default.png)를 쓴다. */
+  image?: string;
+  /** 글이면 발행일, 수정일, 태그를 OG article 메타로 넣는다. */
+  article?: { published: Date; modified?: Date; tags: string[] };
 }
 
-const { title, description = SITE_DESCRIPTION, type = 'website' } = Astro.props;
+const { title, description = SITE_DESCRIPTION, type = 'website', image = '/og/default.png', article } = Astro.props;
 const fullTitle = title ? `${title} | ${SITE_TITLE}` : SITE_TITLE;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(image, Astro.site);
+const PRETENDARD =
+  'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css';
 ---
 
 <!doctype html>
@@ -23,41 +31,102 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    <meta name="author" content={AUTHOR} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate" type="application/rss+xml" title={SITE_TITLE} href="/rss.xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:site_name" content={SITE_TITLE} />
+    <meta property="og:locale" content="ko_KR" />
     <meta property="og:type" content={type} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title ?? SITE_TITLE} />
+    {article && <meta property="article:published_time" content={article.published.toISOString()} />}
+    {article?.modified && <meta property="article:modified_time" content={article.modified.toISOString()} />}
+    {article && <meta property="article:author" content={AUTHOR} />}
+    {article?.tags.map((tag) => <meta property="article:tag" content={tag} />)}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={title ?? SITE_TITLE} />
     <meta name="generator" content={Astro.generator} />
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
-    />
+
+    <!-- Pretendard: CDN 연결을 미리 열어 스타일시트가 렌더를 막는 시간을 줄인다.
+         글꼴 파일은 font-display: swap이고 쓰이는 글자 범위(dynamic subset)만 받는다. -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="stylesheet" href={PRETENDARD} />
+
     <script is:inline>
-      // 깜빡임 방지: 첫 페인트 전에 테마를 정한다.
+      // 깜빡임 방지: 첫 페인트 전에 테마를 정한다. 기본은 라이트이고 시스템 설정은 보지 않는다.
       (function () {
-        var t = null;
-        try {
-          t = localStorage.getItem('theme');
-        } catch (e) {}
-        // ?theme=dark 로 열면 저장하지 않고 그 테마로 본다(공유·확인용).
-        var q = new URLSearchParams(location.search).get('theme');
-        if (q === 'dark' || q === 'light') t = q;
-        // 기본은 라이트. 사용자가 토글로 고른 값만 따른다.
-        if (t !== 'dark') t = 'light';
-        document.documentElement.setAttribute('data-theme', t);
+        function apply() {
+          var t = null;
+          try {
+            t = localStorage.getItem('theme');
+          } catch (e) {}
+          // ?theme=dark 로 열면 저장하지 않고 그 테마로 본다(공유·확인용).
+          var q = new URLSearchParams(location.search).get('theme');
+          if (q === 'dark' || q === 'light') t = q;
+          // 사용자가 토글로 고른 값만 따른다.
+          if (t !== 'dark') t = 'light';
+          document.documentElement.setAttribute('data-theme', t);
+        }
+        apply();
+        // 페이지 전환(ClientRouter)으로 문서가 바뀐 뒤에도 다시 적용한다.
+        if (!window.__themeBound) {
+          window.__themeBound = true;
+          document.addEventListener('astro:after-swap', apply);
+        }
       })();
     </script>
+    <ClientRouter />
   </head>
   <body>
+    <a class="skip-link" href="#main">본문으로 건너뛰기</a>
     <Header />
-    <main class="wrap min-h-[60vh] pt-4 pb-24">
+    <main id="main" tabindex="-1" class="wrap min-h-[60vh] pt-4 pb-24 outline-none">
       <slot />
     </main>
     <Footer />
     <Search />
   </body>
 </html>
+
+<script>
+  // 코드 블록 복사 버튼. document에 한 번만 걸어 두면 페이지 전환 뒤에도 동작한다.
+  document.addEventListener('click', async (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('.code-copy');
+    const code = btn?.closest('.code-block')?.querySelector('pre code');
+    if (!btn || !code) return;
+    const text = (code as HTMLElement).innerText;
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      copied = true;
+    } catch {
+      // 클립보드 권한이 없으면(http, 정책 등) 예전 방식으로 복사한다.
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+      document.body.append(area);
+      area.select();
+      copied = document.execCommand('copy');
+      area.remove();
+      btn.focus();
+    }
+    btn.textContent = copied ? '복사됨' : '복사 실패';
+    btn.classList.add('done');
+    setTimeout(() => {
+      btn.textContent = '복사';
+      btn.classList.remove('done');
+    }, 1600);
+  });
+</script>

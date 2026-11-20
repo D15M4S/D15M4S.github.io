@@ -25,48 +25,41 @@
     ) => Promise<{ results: { data: () => Promise<PagefindResult> }[] } | null>;
   };
 
-  const dialog = document.getElementById('search-dialog') as HTMLDialogElement;
-  const input = document.getElementById('search-input') as HTMLInputElement;
-  const list = document.getElementById('search-results') as HTMLUListElement;
-  const status = document.getElementById('search-status') as HTMLParagraphElement;
+  // 페이지 전환(ClientRouter) 뒤에는 모달 DOM이 새로 생기므로 요소는 쓸 때마다 찾는다.
+  const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const dialog = () => byId<HTMLDialogElement>('search-dialog');
+  const input = () => byId<HTMLInputElement>('search-input');
+  const list = () => byId<HTMLUListElement>('search-results');
+  const status = () => byId<HTMLParagraphElement>('search-status');
 
   let pagefind: Pagefind | null = null;
   let failed = false;
+  const NO_INDEX = '검색 인덱스가 없습니다. npm run build 후 npm run preview에서 검색할 수 있습니다.';
 
   async function load() {
-    if (pagefind || failed) return pagefind;
-    try {
-      const url = '/pagefind/pagefind.js';
-      pagefind = (await import(/* @vite-ignore */ url)) as Pagefind;
-      await pagefind.init();
-    } catch {
-      failed = true;
-      status.textContent =
-        '검색 인덱스가 없습니다. npm run build 후 npm run preview에서 검색할 수 있습니다.';
+    if (pagefind) return pagefind;
+    if (!failed) {
+      try {
+        const url = '/pagefind/pagefind.js';
+        const mod = (await import(/* @vite-ignore */ url)) as Pagefind;
+        await mod.init();
+        pagefind = mod;
+      } catch {
+        failed = true;
+      }
     }
+    if (failed) status().textContent = NO_INDEX;
     return pagefind;
   }
 
   function open() {
-    if (dialog.open) return;
-    dialog.showModal();
-    input.focus();
-    input.select();
+    const d = dialog();
+    if (d.open) return;
+    d.showModal();
+    input().focus();
+    input().select();
     load();
   }
-
-  document.querySelectorAll('[data-search-open]').forEach((b) => b.addEventListener('click', open));
-  document.addEventListener('keydown', (e) => {
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-      e.preventDefault();
-      if (dialog.open) dialog.close();
-      else open();
-    }
-  });
-  // 패널 밖(배경)을 누르면 닫는다.
-  dialog.addEventListener('click', (e) => {
-    if (e.target === dialog) dialog.close();
-  });
 
   const ESC: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
   const escape = (s: string) => s.replace(/[&<>"]/g, (c) => ESC[c]);
@@ -75,49 +68,68 @@
     const pf = await load();
     if (!pf) return;
     if (!q) {
-      list.innerHTML = '';
-      status.textContent = '';
+      list().innerHTML = '';
+      status().textContent = '';
       return;
     }
     const search = await pf.debouncedSearch(q, {}, 150);
     if (!search) return; // 더 새로운 검색으로 대체됨
     const data = await Promise.all(search.results.slice(0, 8).map((r) => r.data()));
-    status.textContent = data.length ? '' : '결과가 없습니다.';
+    status().textContent = data.length ? '' : '결과가 없습니다.';
     // excerpt는 우리 사이트 인덱스에서 온 HTML(<mark> 포함)이다.
-    list.innerHTML = data
+    list().innerHTML = data
       .map(
         (d) =>
-          `<li><a href="${escape(d.url)}"><span class="r-top"><span class="r-kind">${escape(d.meta.kind ?? '')}</span>` +
-          `<span class="r-title">${escape(d.meta.title ?? d.url)}</span></span>` +
-          `<span class="r-excerpt">${d.excerpt}</span></a></li>`,
+          '<li><a href="' + escape(d.url) + '"><span class="r-top">' +
+          '<span class="r-kind">' + escape(d.meta.kind ?? '') + '</span>' +
+          '<span class="r-title">' + escape(d.meta.title ?? d.url) + '</span></span>' +
+          '<span class="r-excerpt">' + d.excerpt + '</span></a></li>',
       )
       .join('');
   }
 
-  input.addEventListener('input', () => run(input.value.trim()));
-
-  // 확인용: /?q=검색어 로 열면 모달을 열고 검색한다.
-  const initial = new URLSearchParams(location.search).get('q');
-  if (initial) {
-    open();
-    input.value = initial;
-    run(initial);
-  }
-
-  // 방향키로 결과 사이를 이동한다.
-  dialog.addEventListener('keydown', (e) => {
-    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'Enter') return;
-    const links = [...list.querySelectorAll('a')];
+  // 아래 리스너는 document에 한 번만 건다(위임).
+  document.addEventListener('click', (e) => {
+    const target = e.target as HTMLElement;
+    if (target.closest('[data-search-open]')) open();
+    // 패널 밖(배경)을 누르면 닫는다.
+    else if (target === dialog()) dialog().close();
+  });
+  document.addEventListener('input', (e) => {
+    if (e.target === input()) run(input().value.trim());
+  });
+  document.addEventListener('keydown', (e) => {
+    const d = dialog();
+    if (!d) return;
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (d.open) d.close();
+      else open();
+      return;
+    }
+    // 방향키로 결과 사이를 이동한다.
+    if (!d.open || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'Enter')) return;
+    const links = [...list().querySelectorAll('a')];
     if (!links.length) return;
     const i = links.indexOf(document.activeElement as HTMLAnchorElement);
     if (e.key === 'Enter') {
-      if (document.activeElement === input) links[0].click();
+      if (document.activeElement === input()) links[0].click();
       return;
     }
     e.preventDefault();
     if (e.key === 'ArrowDown') (links[i + 1] ?? links[0]).focus();
-    else if (i <= 0) input.focus();
+    else if (i <= 0) input().focus();
     else links[i - 1].focus();
+  });
+
+  // 확인용: /?q=검색어 로 열면 모달을 열고 검색한다.
+  document.addEventListener('astro:page-load', () => {
+    const initial = new URLSearchParams(location.search).get('q');
+    if (initial) {
+      open();
+      input().value = initial;
+      run(initial);
+    }
   });
 </script>
 
@@ -148,13 +160,19 @@
     padding: 0 1rem;
     border-bottom: 1px solid var(--color-line);
     color: var(--color-fg-3);
+    transition: box-shadow 0.15s, color 0.15s;
+  }
+  /* 입력란의 포커스 표시: 링 대신 입력 줄 아래에 강조색 선을 긋는다 */
+  .field:focus-within {
+    box-shadow: inset 0 -2px 0 var(--color-accent);
+    color: var(--color-accent);
   }
   input {
     flex: 1;
     min-width: 0;
     height: 52px;
     border: 0;
-    outline: 0;
+    outline: none; /* 포커스 표시는 .field:focus-within이 맡는다 */
     background: transparent;
     color: var(--color-fg);
     font: inherit;
@@ -191,7 +209,9 @@
     display: block;
     padding: 0.65rem 1rem;
     color: var(--color-fg);
-    outline: 0;
+  }
+  .results :global(a:focus-visible) {
+    outline-offset: -2px;
   }
   .results :global(a:hover),
   .results :global(a:focus) {
