@@ -20,3 +20,9 @@ Thumbs.db
 
 # local screenshots
 _screens/
+
+# local hero mockups
+_mockups/
+
+# local redesign mockups
+_redesign/

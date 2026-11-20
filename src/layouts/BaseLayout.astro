@@ -4,6 +4,7 @@ import { ClientRouter } from 'astro:transitions';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Search from '../components/Search.astro';
+import SnowBackdrop from '../components/SnowBackdrop.astro';
 import { SITE_TITLE, SITE_DESCRIPTION, AUTHOR } from '../consts';
 
 interface Props {
@@ -14,9 +15,11 @@ interface Props {
   image?: string;
   /** 글이면 발행일, 수정일, 태그를 OG article 메타로 넣는다. */
   article?: { published: Date; modified?: Date; tags: string[] };
+  /** 겨울 시즌에 헤더와 히어로 뒤로 눈 배경을 깐다(홈에서만 쓴다). */
+  backdrop?: boolean;
 }
 
-const { title, description = SITE_DESCRIPTION, type = 'website', image = '/og/default.png', article } = Astro.props;
+const { title, description = SITE_DESCRIPTION, type = 'website', image = '/og/default.png', article, backdrop = false } = Astro.props;
 const fullTitle = title ? `${title} | ${SITE_TITLE}` : SITE_TITLE;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(image, Astro.site);
@@ -65,19 +68,30 @@ const PRETENDARD =
     <link rel="stylesheet" href={PRETENDARD} />
 
     <script is:inline>
-      // 깜빡임 방지: 첫 페인트 전에 테마를 정한다. 기본은 라이트이고 시스템 설정은 보지 않는다.
+      // 깜빡임 방지: 첫 페인트 전에 테마와 시즌을 정한다.
       (function () {
         function apply() {
+          var root = document.documentElement;
+          var params = new URLSearchParams(location.search);
+          // 테마: 기본은 라이트이고 시스템 설정은 보지 않는다. 사용자가 토글로 고른 값만 따른다.
           var t = null;
           try {
             t = localStorage.getItem('theme');
           } catch (e) {}
           // ?theme=dark 로 열면 저장하지 않고 그 테마로 본다(공유·확인용).
-          var q = new URLSearchParams(location.search).get('theme');
+          var q = params.get('theme');
           if (q === 'dark' || q === 'light') t = q;
-          // 사용자가 토글로 고른 값만 따른다.
           if (t !== 'dark') t = 'light';
-          document.documentElement.setAttribute('data-theme', t);
+          root.setAttribute('data-theme', t);
+          // 시즌: 방문자 날짜가 12월 1일~1월 6일이면 겨울(트리와 눈). ?season=winter|off 로 강제할 수 있다.
+          var s = params.get('season');
+          var d = new Date();
+          var m = d.getMonth() + 1;
+          if (s === 'winter' || (s !== 'off' && (m === 12 || (m === 1 && d.getDate() <= 6)))) {
+            root.setAttribute('data-season', 'winter');
+          } else {
+            root.removeAttribute('data-season');
+          }
         }
         apply();
         // 페이지 전환(ClientRouter)으로 문서가 바뀐 뒤에도 다시 적용한다.
@@ -91,10 +105,13 @@ const PRETENDARD =
   </head>
   <body>
     <a class="skip-link" href="#main">본문으로 건너뛰기</a>
-    <Header />
-    <main id="main" tabindex="-1" class="wrap min-h-[60vh] pt-4 pb-24 outline-none">
-      <slot />
-    </main>
+    <div class="stage">
+      {backdrop && <SnowBackdrop />}
+      <Header />
+      <main id="main" tabindex="-1" class="wrap min-h-[60vh] pt-4 pb-24 outline-none">
+        <slot />
+      </main>
+    </div>
     <Footer />
     <Search />
   </body>

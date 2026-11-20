@@ -64,6 +64,8 @@ const isActive = (href: string) => path.startsWith(href.replace(/\/$/, ''));
       try {
         localStorage.setItem('theme', next);
       } catch {}
+      // 캔버스처럼 색을 직접 읽는 곳이 다시 그리게 알린다.
+      document.dispatchEvent(new Event('themechange'));
     }
     // 모바일 메뉴: 바깥을 누르면 닫는다.
     const menu = document.querySelector<HTMLDetailsElement>('details.menu');
@@ -297,6 +299,7 @@ const isActive = (href: string) => path.startsWith(href.replace(/\/$/, ''));
       border: 0;
       padding: 0;
       justify-content: center;
+      background: none;
     }
     .pill-text,
     .pill-kbd {

@@ -1,52 +1,75 @@
 ---
 // 홈 히어로 오른쪽의 ASCII 아트.
-// - tensor: 회전하는 3차 텐서(4×4×4). 기본.
-// - tree:   겨울 트리. 방문자 브라우저 날짜가 12월 1일~1월 6일이면 tensor 대신 보인다.
+// - tensor: 회전하는 3차 텐서(큐브 격자). 기본.
+// - tree:   회전하는 3D 트리. 겨울 시즌(<html data-season="winter">, BaseLayout이 정한다)에 tensor 대신 보인다.
 // 두 그림의 첫 프레임을 빌드 때 HTML에 넣는다. JS가 꺼져 있으면 tensor의 정지 프레임이,
 // reduced-motion이면 고른 그림의 정지 프레임이 보인다.
-// 확인용: ?season=winter 로 트리를, ?season=off 로 텐서를 강제로 볼 수 있다.
 import { tensorFrame, BASE_PITCH } from '../lib/tensor';
-import { treeFrame } from '../lib/tree';
+import { treeFrame, TREE_PITCH } from '../lib/tree';
 ---
 
 <div id="ascii-hero" class="ascii-box">
-  <pre class="ascii-hero tensor" aria-hidden="true" title="드래그해서 돌릴 수 있습니다" set:html={tensorFrame(0.62, BASE_PITCH, 1.4)} />
-  <pre class="ascii-hero tree" aria-hidden="true" set:html={treeFrame(0)} />
+  <pre class="ascii-hero tensor" aria-hidden="true" title="드래그해서 돌릴 수 있습니다" set:html={tensorFrame(0.62, BASE_PITCH, 0.4)} />
+  <pre class="ascii-hero tree" aria-hidden="true" title="드래그해서 돌릴 수 있습니다" set:html={treeFrame(0.5, TREE_PITCH, 1.2)} />
 </div>
-<script is:inline data-astro-rerun>
-  // 첫 페인트 전에 어느 그림을 보일지 정한다(깜빡임 방지).
-  (function () {
-    var q = new URLSearchParams(location.search).get('season');
-    var d = new Date();
-    var m = d.getMonth() + 1;
-    var winter = q === 'winter' || (q !== 'off' && (m === 12 || (m === 1 && d.getDate() <= 6)));
-    var box = document.getElementById('ascii-hero');
-    if (box) box.setAttribute('data-variant', winter ? 'tree' : 'tensor');
-  })();
-</script>
 
 <script>
-  import { tensorFrame, BASE_PITCH, BASE_SPIN, PHASE_PERIOD } from '../lib/tensor';
-  import { treeFrame } from '../lib/tree';
+  import { tensorFrame, phasePeriod, BASE_PITCH, BASE_SPIN } from '../lib/tensor';
+  import { treeFrame, TREE_PITCH, TREE_SPIN } from '../lib/tree';
 
-  let stop: (() => void) | null = null;
+  interface Spin {
+    yaw: number;
+    pitch: number;
+  }
 
-  /** 화면 안에 있고 탭이 보일 때만 frame을 반복해서 부른다. 정리 함수를 반환한다. */
-  function loop(el: HTMLElement, ms: number, frame: (dt: number) => void) {
+  /**
+   * 회전하는 그림 하나를 돌린다.
+   * - 화면 안에 있고 탭이 보일 때만 frame을 부른다.
+   * - 끌면 그 방향으로 돌고, 놓으면 속도와 기울기가 천천히 기본값으로 돌아간다.
+   * - 프레임의 HTML이 앞 프레임과 같으면 DOM을 건드리지 않는다.
+   * 정리 함수를 반환한다.
+   */
+  function spinner(
+    el: HTMLElement,
+    opt: { ms: number; yaw: number; pitch: number; spin: number; minPitch: number; maxPitch: number },
+    frame: (s: Spin, dt: number) => string,
+  ) {
+    const s: Spin = { yaw: opt.yaw, pitch: opt.pitch };
+    let spin = opt.spin; // 현재 회전 속도(rad/s)
+    let dragging = false;
+    let px = 0;
+    let py = 0;
+    let moved = 0; // 프레임 사이에 끈 각도(rad)
     let visible = false;
     let timer = 0;
     let last = 0;
+    let prev = '';
+
     const tick = () => {
       const now = performance.now();
-      frame(Math.min(0.2, (now - last) / 1000));
+      const dt = Math.min(0.2, (now - last) / 1000);
       last = now;
-      timer = window.setTimeout(tick, ms);
+      if (dragging) {
+        // 놓을 때 이어 갈 속도(끌던 방향 유지)
+        if (dt > 0) spin = Math.max(-4, Math.min(4, moved / dt));
+        moved = 0;
+      } else {
+        spin += (opt.spin - spin) * Math.min(1, dt * 0.9);
+        s.pitch += (opt.pitch - s.pitch) * Math.min(1, dt * 0.6);
+        s.yaw += spin * dt;
+      }
+      const html = frame(s, dt);
+      if (html !== prev) {
+        prev = html;
+        el.innerHTML = html;
+      }
+      timer = window.setTimeout(tick, opt.ms);
     };
     const sync = () => {
       const run = visible && !document.hidden;
       if (run && !timer) {
         last = performance.now();
-        timer = window.setTimeout(tick, ms);
+        timer = window.setTimeout(tick, opt.ms);
       } else if (!run && timer) {
         clearTimeout(timer);
         timer = 0;
@@ -58,25 +81,8 @@ import { treeFrame } from '../lib/tree';
     });
     io.observe(el);
     document.addEventListener('visibilitychange', sync);
-    return () => {
-      clearTimeout(timer);
-      timer = 0;
-      io.disconnect();
-      document.removeEventListener('visibilitychange', sync);
-    };
-  }
 
-  function tensor(el: HTMLElement) {
-    let yaw = 0.62;
-    let pitch = BASE_PITCH;
-    let spin = BASE_SPIN; // 현재 회전 속도(rad/s)
-    let phase = 2.4; // 그릴 때 1을 뺀다. 첫 프레임(1.4)과 같다.
-    let dragging = false;
-    let px = 0;
-    let py = 0;
-    let moved = 0; // 프레임 사이에 끈 거리(rad)
-
-    el.addEventListener('pointerdown', (e) => {
+    const down = (e: PointerEvent) => {
       dragging = true;
       px = e.clientX;
       py = e.clientY;
@@ -84,63 +90,78 @@ import { treeFrame } from '../lib/tree';
       moved = 0;
       el.setPointerCapture(e.pointerId);
       el.classList.add('dragging');
-    });
-    el.addEventListener('pointermove', (e) => {
+    };
+    const move = (e: PointerEvent) => {
       if (!dragging) return;
       const dx = (e.clientX - px) * 0.011;
       const dy = (e.clientY - py) * 0.011;
       px = e.clientX;
       py = e.clientY;
-      yaw -= dx;
+      s.yaw -= dx;
       moved -= dx;
-      pitch = Math.max(-1.1, Math.min(1.1, pitch + dy));
-    });
+      s.pitch = Math.max(opt.minPitch, Math.min(opt.maxPitch, s.pitch + dy));
+    };
     const up = () => {
       dragging = false;
       el.classList.remove('dragging');
     };
+    el.addEventListener('pointerdown', down);
+    el.addEventListener('pointermove', move);
     el.addEventListener('pointerup', up);
     el.addEventListener('pointercancel', up);
 
+    return () => {
+      clearTimeout(timer);
+      timer = 0;
+      io.disconnect();
+      document.removeEventListener('visibilitychange', sync);
+      el.removeEventListener('pointerdown', down);
+      el.removeEventListener('pointermove', move);
+      el.removeEventListener('pointerup', up);
+      el.removeEventListener('pointercancel', up);
+    };
+  }
+
+  function tensor(el: HTMLElement) {
+    let phase = 1.4; // 그릴 때 1을 뺀다. 첫 프레임(0.4)과 같다.
     // 약 14fps
-    return loop(el, 72, (dt) => {
-      phase = (phase + dt * 1.15) % PHASE_PERIOD;
-      if (dragging) {
-        // 놓을 때 이어 갈 속도(끌던 방향 유지)
-        if (dt > 0) spin = Math.max(-3, Math.min(3, moved / dt));
-        moved = 0;
-      } else {
-        // 놓은 뒤에는 속도와 기울기가 천천히 기본값으로 돌아간다.
-        spin += (BASE_SPIN - spin) * Math.min(1, dt * 0.9);
-        pitch += (BASE_PITCH - pitch) * Math.min(1, dt * 0.6);
-        yaw += spin * dt;
-      }
-      el.innerHTML = tensorFrame(yaw, pitch, phase - 1);
+    return spinner(el, { ms: 72, yaw: 0.62, pitch: BASE_PITCH, spin: BASE_SPIN, minPitch: -1.1, maxPitch: 1.1 }, (s, dt) => {
+      phase = (phase + dt * 1.15) % phasePeriod();
+      return tensorFrame(s.yaw, s.pitch, phase - 1);
     });
   }
 
   function tree(el: HTMLElement) {
-    let t = 0;
+    let t = 1.2;
     let boost = 0;
     let hover = false;
-    el.addEventListener('pointerenter', () => (hover = true));
-    el.addEventListener('pointerleave', () => (hover = false));
-    // 약 11fps
-    return loop(el, 90, (dt) => {
+    const enter = () => (hover = true);
+    const leave = () => (hover = false);
+    el.addEventListener('pointerenter', enter);
+    el.addEventListener('pointerleave', leave);
+    // 약 14fps. 위에서 내려다보는 각은 0.05~0.8 안에서만 바뀐다.
+    const stop = spinner(el, { ms: 72, yaw: 0.5, pitch: TREE_PITCH, spin: TREE_SPIN, minPitch: 0.05, maxPitch: 0.8 }, (s, dt) => {
       t += dt;
       boost += ((hover ? 1 : 0) - boost) * Math.min(1, dt * 3);
-      el.innerHTML = treeFrame(t, boost);
+      return treeFrame(s.yaw, s.pitch, t, boost);
     });
+    return () => {
+      stop();
+      el.removeEventListener('pointerenter', enter);
+      el.removeEventListener('pointerleave', leave);
+    };
   }
+
+  let stop: (() => void) | null = null;
 
   function init() {
     stop?.();
     stop = null;
     const box = document.getElementById('ascii-hero');
     if (!box || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const variant = box.dataset.variant === 'tree' ? 'tree' : 'tensor';
-    const el = box.querySelector<HTMLElement>(`.ascii-hero.${variant}`);
-    if (el) stop = variant === 'tree' ? tree(el) : tensor(el);
+    const winter = document.documentElement.dataset.season === 'winter';
+    const el = box.querySelector<HTMLElement>(winter ? '.ascii-hero.tree' : '.ascii-hero.tensor');
+    if (el) stop = winter ? tree(el) : tensor(el);
   }
 
   document.addEventListener('astro:page-load', init);
@@ -158,26 +179,25 @@ import { treeFrame } from '../lib/tree';
     font-weight: 700;
     line-height: 1;
     letter-spacing: 0;
+    font-variant-ligatures: none;
     white-space: pre;
     user-select: none;
     -webkit-user-select: none;
-    color: var(--color-fg-3);
-  }
-  /* 기본은 tensor. 겨울이면 tree로 바꾼다. */
-  .ascii-hero.tree,
-  .ascii-box[data-variant='tree'] .ascii-hero.tensor {
-    display: none;
-  }
-  .ascii-box[data-variant='tree'] .ascii-hero.tree {
-    display: block;
-  }
-  .ascii-hero.tensor {
     cursor: grab;
     /* 세로 스크롤은 그대로 두고 가로 끌기만 회전에 쓴다(터치). */
     touch-action: pan-y;
+    color: var(--color-fg-3);
   }
-  .ascii-hero.tensor.dragging {
+  .ascii-hero.dragging {
     cursor: grabbing;
+  }
+  /* 기본은 tensor. 겨울이면 tree로 바꾼다. */
+  .ascii-hero.tree,
+  :global(:root[data-season='winter']) .ascii-hero.tensor {
+    display: none;
+  }
+  :global(:root[data-season='winter']) .ascii-hero.tree {
+    display: block;
   }
   .ascii-hero :global(i) {
     font-style: normal;
@@ -185,11 +205,17 @@ import { treeFrame } from '../lib/tree';
   .ascii-hero :global(.a) {
     color: var(--color-accent);
   }
+  .ascii-hero :global(.a2) {
+    color: color-mix(in srgb, var(--color-accent) 58%, var(--color-bg));
+  }
+  .ascii-hero :global(.h) {
+    color: var(--color-fg-2);
+  }
   .ascii-hero :global(.m) {
     color: var(--color-fg-3);
   }
   .ascii-hero :global(.d) {
-    color: color-mix(in srgb, var(--color-fg-3) 52%, var(--color-bg));
+    color: color-mix(in srgb, var(--color-fg-3) 55%, var(--color-bg));
   }
 
   /* 트리: 전구와 별에만 강조색과 금색을 쓴다 */
@@ -203,25 +229,26 @@ import { treeFrame } from '../lib/tree';
     color: var(--gold);
   }
   .ascii-hero.tree :global(.a2) {
-    color: color-mix(in srgb, var(--color-accent) 45%, var(--color-bg));
+    color: color-mix(in srgb, var(--color-accent) 50%, var(--color-bg));
   }
   .ascii-hero.tree :global(.g2) {
-    color: color-mix(in srgb, var(--gold) 50%, var(--color-bg));
+    color: color-mix(in srgb, var(--gold) 55%, var(--color-bg));
+  }
+  /* 가랜드와 바닥의 눈 */
+  .ascii-hero.tree :global(.w) {
+    color: color-mix(in srgb, var(--gold) 45%, var(--color-fg-3));
   }
   .ascii-hero.tree :global(.s) {
     color: color-mix(in srgb, var(--color-fg-3) 60%, var(--color-bg));
   }
-  .ascii-hero.tree :global(.w) {
-    color: var(--color-fg-3);
-  }
   /* 다크에서는 가지를 조금 가라앉혀 전구와 별이 밤의 불빛처럼 보이게 한다 */
+  :global(:root[data-theme='dark']) .ascii-hero.tree :global(.h) {
+    color: color-mix(in srgb, var(--color-fg-2) 88%, var(--color-bg));
+  }
   :global(:root[data-theme='dark']) .ascii-hero.tree :global(.m) {
-    color: color-mix(in srgb, var(--color-fg-3) 78%, var(--color-bg));
+    color: color-mix(in srgb, var(--color-fg-3) 80%, var(--color-bg));
   }
   :global(:root[data-theme='dark']) .ascii-hero.tree :global(.d) {
-    color: color-mix(in srgb, var(--color-fg-3) 42%, var(--color-bg));
-  }
-  :global(:root[data-theme='dark']) .ascii-hero.tree :global(.w) {
-    color: var(--color-fg);
+    color: color-mix(in srgb, var(--color-fg-3) 45%, var(--color-bg));
   }
 </style>

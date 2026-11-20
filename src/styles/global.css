@@ -75,6 +75,19 @@
     max-width: calc(100vw - 40px);
   }
 
+  /* 무대: 헤더와 본문을 감싼다. 홈의 겨울 눈 배경(.backdrop)이 이 뒤에 깔린다. */
+  .stage {
+    position: relative;
+  }
+  .stage > .site-header {
+    position: relative;
+    z-index: 2; /* 모바일 메뉴가 본문 위에 뜬다 */
+  }
+  .stage > main {
+    position: relative;
+    z-index: 1;
+  }
+
   /* 본문 건너뛰기 링크: 포커스를 받을 때만 보인다 */
   .skip-link {
     position: absolute;

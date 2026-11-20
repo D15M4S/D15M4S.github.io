@@ -1,0 +1,213 @@
+---
+// 겨울 시즌의 홈 배경: 헤더와 히어로 뒤 전폭으로 옅은 ASCII 눈이 천천히 내린다.
+// BaseLayout의 .stage 안 맨 앞에 놓는다. 시즌이 아니면(<html data-season>이 없으면) 보이지 않고 돌지도 않는다.
+---
+
+<div class="backdrop" aria-hidden="true"><canvas id="snow"></canvas></div>
+
+<script>
+  const FPS = 15;
+  const CHARS = ['.', '.', '·', '·', '*', '+']; // 앞의 넷은 먼 눈, 뒤의 둘은 가까운 눈
+  const SIZES = [9, 12, 15]; // 거리별 글자 크기(px)
+  const MONO = "Consolas, Menlo, 'SF Mono', 'Liberation Mono', monospace";
+
+  interface Flake {
+    x: number;
+    y: number;
+    z: number; // 0(멀다)~1(가깝다): 크기, 속도, 진하기를 정한다
+    phase: number;
+    ch: string;
+  }
+
+  /** 시드가 같으면 같은 수열을 내는 난수(mulberry32). 새로 고쳐도 같은 자리에서 시작한다. */
+  function rng(seed: number) {
+    let a = seed;
+    return () => {
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  let stop: (() => void) | null = null;
+
+  function start() {
+    stop?.();
+    stop = null;
+    const canvas = document.getElementById('snow') as HTMLCanvasElement | null;
+    const ctx = canvas?.getContext('2d');
+    if (!canvas || !ctx || document.documentElement.dataset.season !== 'winter') return;
+    const backdrop = canvas.parentElement!;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const rand = rng(11);
+
+    let w = 0;
+    let h = 0;
+    let flakes: Flake[] = [];
+    let rgb = '102,112,122';
+    let dark = false;
+    // 히어로 글 뒤를 지나는 눈은 옅게 그린다(가독성).
+    let quiet = { l: 0, r: 0, t: 0, b: 0 };
+    let quietAlpha = 0.3;
+
+    const readTheme = () => {
+      dark = document.documentElement.dataset.theme === 'dark';
+      const m = getComputedStyle(canvas).color.match(/\d+/g);
+      if (m) rgb = m.slice(0, 3).join(',');
+    };
+
+    const fit = () => {
+      // 배경의 높이: 히어로 아래 끝에서 조금 더 내려간 곳까지
+      const hero = document.querySelector('.hero');
+      const stage = backdrop.parentElement!.getBoundingClientRect();
+      if (hero) backdrop.style.height = `${Math.round(hero.getBoundingClientRect().bottom - stage.top + 110)}px`;
+      const box = backdrop.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = box.width;
+      h = box.height;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const text = document.querySelector('.hero-text')?.getBoundingClientRect();
+      quiet = text
+        ? { l: text.left - box.left - 16, r: text.right - box.left + 16, t: text.top - box.top - 10, b: text.bottom - box.top + 10 }
+        : { l: 0, r: 0, t: 0, b: 0 };
+      // 입자 수: 넓이에 비례한다. 좁은 화면에서는 줄인다.
+      const narrow = w <= 720;
+      // 좁은 화면은 글이 폭을 거의 다 차지한다. 눈이 사라지지 않게 덜 옅게 한다.
+      quietAlpha = narrow ? 0.6 : 0.3;
+      const count = Math.min(narrow ? 56 : 170, Math.round((w * h) / (narrow ? 4200 : 6500)));
+      flakes = [];
+      for (let i = 0; i < count; i++) {
+        const z = rand();
+        flakes.push({ x: rand() * w, y: rand() * h, z, phase: rand() * 6.28, ch: z > 0.72 ? CHARS[4 + (i & 1)] : CHARS[i % 4] });
+      }
+    };
+
+    let t = 0;
+    const draw = (dt: number) => {
+      t += dt;
+      ctx.clearRect(0, 0, w, h);
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'center';
+      // 라이트에서는 흰 바탕 위에서도 보이게 더 진하게 그린다.
+      const base = dark ? 0.2 : 0.36;
+      const gain = dark ? 0.5 : 0.56;
+      for (let band = 0; band < 3; band++) {
+        ctx.font = `${SIZES[band]}px ${MONO}`;
+        for (const f of flakes) {
+          if (Math.min(2, Math.floor(f.z * 3)) !== band) continue;
+          f.y += (9 + f.z * 20) * dt;
+          f.x += Math.sin(t * 0.5 + f.phase) * (3 + f.z * 6) * dt;
+          if (f.y > h + 10) {
+            f.y = -10;
+            f.x = rand() * w;
+          }
+          const behindText = f.x > quiet.l && f.x < quiet.r && f.y > quiet.t && f.y < quiet.b;
+          ctx.fillStyle = `rgba(${rgb},${((base + gain * f.z) * (behindText ? quietAlpha : 1)).toFixed(3)})`;
+          // 가로 위치를 7px 격자에 맞춰 글자판 위의 눈처럼 보이게 한다.
+          ctx.fillText(f.ch, Math.round(f.x / 7) * 7, f.y);
+        }
+      }
+    };
+
+    // 화면 안에 있고 탭이 보일 때만 돈다.
+    let visible = false;
+    let raf = 0;
+    let last = 0;
+    const running = () => visible && !document.hidden && !reduce;
+    const frame = (now: number) => {
+      raf = 0;
+      if (!running()) return;
+      if (now - last >= 1000 / FPS - 3) {
+        draw(Math.min(now - last, 250) / 1000);
+        last = now;
+      }
+      raf = requestAnimationFrame(frame);
+    };
+    const kick = () => {
+      if (running() && !raf) {
+        last = performance.now();
+        raf = requestAnimationFrame(frame);
+      }
+    };
+    const io = new IntersectionObserver((entries) => {
+      visible = entries[entries.length - 1].isIntersecting;
+      kick();
+    });
+    let resizeTimer = 0;
+    const onResize = () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(() => {
+        fit();
+        draw(0);
+      }, 120);
+    };
+    // 테마가 바뀌면 눈 색을 다시 읽는다.
+    const onTheme = () => {
+      readTheme();
+      draw(0);
+    };
+
+    readTheme();
+    fit();
+    draw(0); // reduced-motion이면 이 정지 화면만 보인다
+    io.observe(canvas);
+    document.addEventListener('visibilitychange', kick);
+    document.addEventListener('themechange', onTheme);
+    window.addEventListener('resize', onResize);
+    canvas.dataset.running = '1';
+
+    stop = () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(resizeTimer);
+      io.disconnect();
+      document.removeEventListener('visibilitychange', kick);
+      document.removeEventListener('themechange', onTheme);
+      window.removeEventListener('resize', onResize);
+    };
+  }
+
+  document.addEventListener('astro:page-load', start);
+  document.addEventListener('astro:before-swap', () => {
+    stop?.();
+    stop = null;
+  });
+</script>
+
+<style>
+  .backdrop {
+    display: none;
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 0;
+    height: 560px; /* 스크립트가 히어로 높이에 맞춰 다시 정한다 */
+    overflow: hidden;
+    pointer-events: none;
+    /* 아래로 갈수록 사라진다 */
+    -webkit-mask-image: linear-gradient(#000 60%, transparent);
+    mask-image: linear-gradient(#000 60%, transparent);
+  }
+  :global(:root[data-season='winter']) .backdrop {
+    display: block;
+  }
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    /* 눈의 색. 스크립트가 이 값을 읽는다. */
+    color: var(--color-fg-3);
+  }
+  :global(:root[data-theme='dark']) canvas {
+    color: #ced8e8;
+  }
+  /* 다크에서만: 히어로 뒤에 아주 옅은 남색 밤하늘 */
+  :global(:root[data-theme='dark']) .backdrop::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 70% 90% at 68% 0%, rgb(58 78 128 / 0.2), transparent 70%);
+  }
+</style>
