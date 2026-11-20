@@ -1,6 +1,7 @@
 ---
-// Writing 목록 페이지: 제목 + Post/Study 전환 + 주제 탭 + 연도별 목록.
-// /writing/(전체)과 /topic/<slug>/가 함께 쓴다. 주제 탭은 정적 페이지 링크이다.
+// Writing 목록 페이지: 제목 + Post/Study 전환 + 주제 목록 + 연도별 목록.
+// /writing/(전체)과 /topic/<slug>/가 함께 쓴다. 주제 목록은 정적 페이지 링크라서 스크립트 없이 동작한다.
+// 주제 목록은 넓은 화면(1240px 이상)에서 오른쪽 열, 좁은 화면에서 목록 위의 접이식 상자이다. 글 상세의 목차와 같은 자리, 같은 모양을 쓴다.
 // Post/Study 전환만 스크립트로 거른다(?kind=post|study). 스크립트가 없으면 전환 버튼이 숨고 전체 목록이 보인다.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostList from './PostList.astro';
@@ -15,26 +16,33 @@ const { topic } = Astro.props;
 const all = await getWriting();
 const shown = topic ? all.filter((e) => e.data.topic === topic) : all;
 const count = (id: TopicId) => all.filter((e) => e.data.topic === id).length;
-// 글이 없는 주제는 탭에 넣지 않는다.
-const tabs = [
-  { href: '/writing/', label: 'All', n: all.length, on: !topic },
-  ...TOPIC_IDS.filter((id) => count(id) > 0).map((id) => ({
-    href: `/topic/${id}/`,
-    label: TOPICS[id].name,
-    n: count(id),
-    on: id === topic,
-  })),
+const written = (slug: string) => all.filter((e) => e.data.series === slug).length;
+// 글이 없는 주제와 시리즈는 목록에 넣지 않는다. 시리즈는 속한 주제 바로 아래에 한 단계 들여 쓴다.
+const items = [
+  { href: '/writing/', label: 'All', n: String(all.length), on: !topic, series: false },
+  ...TOPIC_IDS.filter((id) => count(id) > 0).flatMap((id) => [
+    { href: `/topic/${id}/`, label: TOPICS[id].name, n: String(count(id)), on: id === topic, series: false },
+    ...Object.entries(SERIES)
+      .filter(([slug, s]) => s.topic === id && written(slug) > 0)
+      .map(([slug, s]) => ({
+        href: `/series/${slug}/`,
+        label: s.title,
+        n: `${written(slug)}/${Math.max(written(slug), s.plannedTotal ?? 0)}`,
+        on: false,
+        series: true,
+      })),
+  ]),
 ];
 // 한 종류만 있으면 전환 버튼을 그리지 않는다.
 const hasBothKinds = new Set(shown.map((e) => e.collection)).size > 1;
-const seriesCount = Object.keys(SERIES).filter((slug) => all.some((e) => e.data.series === slug)).length;
+const seriesCount = Object.keys(SERIES).filter((slug) => written(slug) > 0).length;
 
 const title = topic ? TOPICS[topic].name : 'Writing';
 const description = topic ? TOPICS[topic].description : '작업하며 정리한 글과 공부 기록입니다.';
 ---
 
 <BaseLayout title={title} description={description}>
-  <div class="reveal mt-2" data-writing>
+  <div class="writing reveal mt-2" data-writing>
     <div class="top">
       <div>
         <h1>{title}</h1>
@@ -67,16 +75,38 @@ const description = topic ? TOPICS[topic].description : '작업하며 정리한 
       }
     </div>
 
-    <nav class="tabs" aria-label="주제">
-      {
-        tabs.map((tab) => (
-          <a href={tab.href} class:list={{ on: tab.on }} aria-current={tab.on ? 'page' : undefined} data-tab>
-            {tab.label}
-            <span class="n">{tab.n}</span>
-          </a>
-        ))
-      }
-    </nav>
+    {
+      (['fold', 'side'] as const).map((place) => {
+        const list = (
+          <ul>
+            {items.map((item) => (
+              <li class:list={{ part: item.series }}>
+                <a href={item.href} aria-current={item.on ? 'page' : undefined} data-topic-link={!item.series}>
+                  <span class="name">{item.label}</span>
+                  <span class="n">{item.n}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        );
+        return place === 'fold' ? (
+          <details class="topics topics-fold">
+            <summary>
+              <span class="topics-label">Topics</span>
+              <span class:list={['now', topic && 'set']}>{topic ? TOPICS[topic].name : 'All'}</span>
+            </summary>
+            <nav aria-label="주제와 시리즈">{list}</nav>
+          </details>
+        ) : (
+          <nav class="topics topics-side" aria-label="주제와 시리즈">
+            <div class="topics-sticky">
+              <p class="topics-label">Topics</p>
+              {list}
+            </div>
+          </nav>
+        );
+      })
+    }
 
     <PostList posts={shown} byYear />
     <p class="empty" data-empty hidden={shown.length > 0}>조건에 맞는 글이 없습니다.</p>
@@ -113,8 +143,8 @@ const description = topic ? TOPICS[topic].description : '작업하며 정리한 
       group.querySelector('[data-year-count]')!.textContent = n + '편';
     });
     root.querySelector<HTMLElement>('[data-empty]')!.hidden = visible > 0;
-    // 주제 탭으로 옮겨도 고른 종류를 유지한다.
-    root.querySelectorAll<HTMLAnchorElement>('a[data-tab]').forEach((a) => {
+    // 다른 주제로 옮겨도 고른 종류를 유지한다.
+    root.querySelectorAll<HTMLAnchorElement>('a[data-topic-link]').forEach((a) => {
       a.href = a.pathname + (kind ? '?kind=' + kind : '');
     });
   }
@@ -135,6 +165,9 @@ const description = topic ? TOPICS[topic].description : '작업하며 정리한 
 </script>
 
 <style>
+  .writing {
+    position: relative;
+  }
   .top {
     display: flex;
     align-items: flex-end;
@@ -181,42 +214,128 @@ const description = topic ? TOPICS[topic].description : '작업하며 정리한 
     font-weight: 600;
   }
 
-  /* 주제 탭 */
-  .tabs {
-    display: flex;
-    gap: 20px;
-    border-bottom: 1px solid var(--color-line);
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .tabs::-webkit-scrollbar {
-    display: none;
-  }
-  .tabs a {
-    flex: none;
-    margin-bottom: -1px;
-    padding: 9px 0 10px;
-    border-bottom: 1.5px solid transparent;
-    font-size: 14px;
+  /* 주제 목록: 라벨, 선, 들여쓰기는 글 상세 목차(ArticleLayout의 .toc-*)와 같은 값이다. */
+  .topics-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
     color: var(--color-fg-3);
-    white-space: nowrap;
+  }
+  .topics a {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    color: var(--color-fg-2);
     transition: color 0.15s;
   }
-  .tabs a:hover {
+  .topics a:hover,
+  .topics a[aria-current] {
     color: var(--color-fg);
   }
-  .tabs a.on {
-    border-color: var(--color-fg);
-    color: var(--color-fg);
+  .topics a[aria-current] {
     font-weight: 600;
   }
-  .tabs .n {
-    margin-left: 5px;
+  /* 긴 시리즈 이름은 줄이고 편 수는 남긴다 */
+  .topics .name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .topics .n {
+    flex: none;
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    font-size: 11.5px;
     font-weight: 400;
     color: var(--color-fg-3);
   }
+  .topics .part {
+    padding-left: 12px;
+  }
+
+  /* 좁은 화면: 목록 위 접이식 상자 */
+  .topics-fold {
+    padding: 14px 18px;
+    border: 1px solid var(--color-line);
+    border-radius: 10px;
+    font-size: 14px;
+  }
+  .topics-fold summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    margin: -14px -18px;
+    padding: 0 18px;
+    list-style: none;
+    cursor: pointer;
+  }
+  .topics-fold summary::-webkit-details-marker {
+    display: none;
+  }
+  /* 닫혀 있어도 고른 주제가 보인다. 고른 주제가 없으면 옅게 둔다. */
+  .topics-fold .now {
+    margin-left: auto;
+    font-size: 13px;
+    color: var(--color-fg-3);
+  }
+  .topics-fold .now.set {
+    font-weight: 600;
+    color: var(--color-fg);
+  }
+  /* 접힘 표시: 닫혀 있으면 +, 열려 있으면 − */
+  .topics-fold summary::after {
+    content: '+';
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--color-fg-3);
+  }
+  .topics-fold[open] summary::after {
+    content: '−';
+  }
+  .topics-fold ul {
+    margin-top: 4px;
+    line-height: 1.6;
+  }
+  .topics-fold li a {
+    padding: 8px 0;
+  }
+
+  /* 넓은 화면: 본문 오른쪽 여백에 고정 */
+  .topics-side {
+    display: none;
+  }
+  @media (min-width: 1240px) {
+    .topics-fold {
+      display: none;
+    }
+    .topics-side {
+      display: block;
+      position: absolute;
+      top: 0;
+      left: calc(100% + 44px);
+      width: 200px;
+      height: 100%;
+    }
+    .topics-sticky {
+      position: sticky;
+      top: 40px;
+    }
+    .topics-side ul {
+      margin-top: 12px;
+      padding-left: 12px;
+      border-left: 1px solid var(--color-line);
+      font-size: 13.5px;
+      line-height: 1.9;
+    }
+    /* 주제 목록이 옆으로 가므로 제목과 목록 사이를 줄인다 */
+    .top {
+      margin-bottom: 8px;
+    }
+  }
+
   .empty {
     padding: 40px 0;
     font-size: 14px;
@@ -233,17 +352,12 @@ const description = topic ? TOPICS[topic].description : '작업하며 정리한 
     h1 {
       font-size: 28px;
     }
-    .tabs {
-      gap: 18px;
-      margin-inline: -20px;
-      padding-inline: 20px;
-    }
     /* 터치 영역 */
     .seg button {
       padding: 8px 14px;
     }
-    .tabs a {
-      padding: 12px 0 13px;
+    .topics-fold li a {
+      padding: 11px 0;
     }
   }
 </style>

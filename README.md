@@ -120,9 +120,14 @@ import Benchmark from '../../components/Benchmark.astro';
   편 수는 `src/pages/index.astro`의 `LIMIT`에서 바꾼다. 목록 아래의 링크로 `/writing/`에 간다.
 - 행은 제목, 한 줄 부제(`description`), 오른쪽의 날짜와 주제로 이루어진다(`src/components/PostList.astro`).
   썸네일은 없다. 640px 이하에서는 날짜와 주제가 부제 아래 한 줄로 접힌다.
-- `/writing/`은 전체 글을 연도별로 묶어 보여 준다(`src/components/WritingIndex.astro`). 주제 탭은
-  `/topic/<slug>/` 페이지로 가는 링크이다. Post/Study 전환은 스크립트로 거르고 주소에 `?kind=post|study`를 붙인다.
+- `/writing/`은 전체 글을 연도별로 묶어 보여 준다(`src/components/WritingIndex.astro`).
+  Post/Study 전환은 스크립트로 거르고 주소에 `?kind=post|study`를 붙인다.
   스크립트가 꺼져 있으면 전환 버튼이 숨고 전체 목록이 보인다.
+- 주제 목록(Topics)은 1240px 이상에서 목록 오른쪽 열에, 그보다 좁으면 목록 위의 접이식 상자에 나온다.
+  항목은 All, 글이 있는 주제와 글 수, 주제 아래에 한 단계 들여 쓴 시리즈와 "쓴 편/전체 편"이다.
+  주제는 `/topic/<slug>/`, 시리즈는 `/series/<slug>/`로 가는 링크라서 스크립트 없이 동작한다.
+  오른쪽 열의 자리, 폭, 라벨, 글자 크기는 글 상세의 목차와 같다. 한쪽을 바꾸면 다른 쪽도 맞춘다
+  (`WritingIndex.astro`의 `.topics-*`, `ArticleLayout.astro`의 `.toc-*`).
 - 예전 목록 주소 `/posts/`, `/study/`는 `/writing/`, `/writing/?kind=study`로 넘어가는 페이지이다
   (`src/layouts/RedirectLayout.astro`, meta refresh). 예전 카테고리 주소 `/category/notes/`도 같은 방식으로
   `/topic/notes/`에 넘어간다. 글 상세 주소 `/posts/<slug>/`, `/study/<slug>/`는 그대로다.
