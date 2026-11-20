@@ -3,20 +3,20 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PostList from '../components/PostList.astro';
 import BookList from '../components/BookList.astro';
 import AsciiHero from '../components/AsciiHero.astro';
-import { getPublished, getTimeline } from '../utils';
-import { books } from '../data/books';
+import { getPublished, type Entry } from '../utils';
+import { recentBooks } from '../data/books';
+import { now } from '../data/now';
 import { AUTHOR, LINKS } from '../consts';
 
-const posts = (await getPublished('posts')).slice(0, 3);
-const study = (await getPublished('study')).slice(0, 5);
-// 책이 없으면 오른쪽 칸에 최근 활동(자격증·오픈소스·경력)을 둔다.
-const activity = (await getTimeline())
-  .filter((i) => i.kind !== 'POST' && i.kind !== 'STUDY')
-  .slice(0, 5);
-const shelf = [
-  ...books.filter((b) => b.status === 'reading'),
-  ...books.filter((b) => b.status === 'read'),
-].slice(0, 8);
+const allPosts = await getPublished('posts');
+const allStudy = await getPublished('study');
+// 글이 적을 때(합계 5편 이하)는 Posts와 Study를 "Writing" 한 목록으로 보여 준다. 빌드 때 정한다.
+const merged = allPosts.length + allStudy.length <= 5;
+const writing: Entry[] = [...allPosts, ...allStudy].sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const posts = allPosts.slice(0, 3);
+const study = allStudy.slice(0, 5);
+// 아래 두 칸: 왼쪽은 Now(글이 적을 때) 또는 Study, 오른쪽은 Bookshelf. 책이 없으면 왼쪽 칸이 전체 폭을 쓴다.
+const shelf = recentBooks(8);
 const short = (d: Date) => d.toISOString().slice(2, 10).replaceAll('-', '.');
 const heroLinks = [
   { href: '/about/', label: 'About' },
@@ -27,16 +27,17 @@ const heroLinks = [
 ---
 
 <BaseLayout>
-  <section class="reveal flex items-center justify-between gap-10 pt-6 pb-4 max-md:pt-0">
-    <div class="max-w-[360px]">
-      <h1 class="text-[28px] tracking-[-0.03em]">{AUTHOR.replace(' (박종범)', '')}</h1>
-      <p class="mt-1 text-[13px] text-fg-3">
-        AI Platform Engineer at <span class="font-medium text-fg">ezCaretech</span>
+  <section class="flex items-center justify-between gap-10 pt-6 pb-4 max-md:pt-0">
+    <div class="stagger max-w-[380px]">
+      <h1 class="hero-name text-[32px] tracking-[-0.035em]" style="--i:0">{AUTHOR.replace(' (박종범)', '')}</h1>
+      <p class="mt-1 text-[14.5px] text-fg-3" style="--i:1">
+        AI Platform Engineer at
+        <a class="company" href="https://www.ezcaretech.com" target="_blank" rel="noopener">ezCaretech</a>
       </p>
-      <p class="mt-5 text-[14.5px] leading-[1.8] text-fg-2">
+      <p class="mt-5 text-[15.5px] leading-[1.8] text-fg-2" style="--i:2">
         LLM 서빙과 추론 인프라를 다룹니다. 이 블로그에는 작업하며 정리한 글과 공부 기록을 남깁니다.
       </p>
-      <p class="mt-5 flex flex-wrap items-center text-[12.5px] text-fg-3">
+      <p class="mt-5 flex flex-wrap items-center text-[13px] text-fg-3" style="--i:3">
         {
           heroLinks.map((l, i) => (
             <>
@@ -47,45 +48,77 @@ const heroLinks = [
         }
       </p>
     </div>
-    <div class="flex w-[230px] flex-none justify-center max-md:hidden">
-      <AsciiHero variant="attention" />
+    <div class="reveal reveal-2 flex w-[230px] flex-none justify-center max-md:hidden">
+      <AsciiHero />
     </div>
   </section>
 
-  <section class="reveal reveal-2 mt-24">
-    <div class="sec-head">
-      <h2 class="sec-label">Posts</h2>
-      <a href="/posts/" class="sec-more">All posts &rarr;</a>
-    </div>
-    {posts.length > 0 ? <PostList posts={posts} /> : <p class="py-4 text-sm text-fg-3">아직 글이 없습니다.</p>}
+  <section class="reveal reveal-2 mt-24 max-md:mt-16">
+    {
+      merged ? (
+        <>
+          <div class="sec-head">
+            <h2 class="sec-label">Writing</h2>
+            <a href="/timeline/" class="sec-more">Timeline &rarr;</a>
+          </div>
+          {writing.length > 0 ? (
+            <PostList posts={writing} showKind />
+          ) : (
+            <p class="py-4 text-sm text-fg-3">아직 글이 없습니다.</p>
+          )}
+        </>
+      ) : (
+        <>
+          <div class="sec-head">
+            <h2 class="sec-label">Posts</h2>
+            <a href="/posts/" class="sec-more">All posts &rarr;</a>
+          </div>
+          <PostList posts={posts} />
+        </>
+      )
+    }
   </section>
 
-  <div class="reveal reveal-3 mt-20 grid grid-cols-2 gap-8 max-md:grid-cols-1 max-md:gap-16">
-    <section>
-      <div class="sec-head">
-        <h2 class="sec-label">Study</h2>
-        <a href="/study/" class="sec-more">All study &rarr;</a>
-      </div>
-      {
-        study.length > 0 ? (
-          <ul class="line-list">
-            {study.map((e) => (
-              <li>
-                <a href={`/study/${e.id}/`}>
-                  <time datetime={e.data.date.toISOString()}>{short(e.data.date)}</time>
-                  <span class="t truncate">{e.data.title}</span>
-                </a>
-              </li>
+  <div class:list={['reveal reveal-3 mt-20 grid gap-8 max-md:grid-cols-1 max-md:gap-16', shelf.length > 0 && 'grid-cols-2']}>
+    {
+      merged ? (
+        <section>
+          <div class="sec-head">
+            <h2 class="sec-label">Now</h2>
+            <a href="/about/" class="sec-more">About &rarr;</a>
+          </div>
+          <ul class="now-list">
+            {now.map((line) => (
+              <li>{line}</li>
             ))}
           </ul>
-        ) : (
-          <p class="py-4 text-sm text-fg-3">아직 기록이 없습니다.</p>
-        )
-      }
-    </section>
+        </section>
+      ) : (
+        <section>
+          <div class="sec-head">
+            <h2 class="sec-label">Study</h2>
+            <a href="/study/" class="sec-more">All study &rarr;</a>
+          </div>
+          {study.length > 0 ? (
+            <ul class="line-list">
+              {study.map((e) => (
+                <li>
+                  <a href={`/study/${e.id}/`}>
+                    <time datetime={e.data.date.toISOString()}>{short(e.data.date)}</time>
+                    <span class="t truncate">{e.data.title}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="py-4 text-sm text-fg-3">아직 기록이 없습니다.</p>
+          )}
+        </section>
+      )
+    }
 
     {
-      shelf.length > 0 ? (
+      shelf.length > 0 && (
         <section>
           <div class="sec-head">
             <h2 class="sec-label">Bookshelf</h2>
@@ -95,25 +128,71 @@ const heroLinks = [
             <BookList books={shelf} compact />
           </div>
         </section>
-      ) : (
-        <section>
-          <div class="sec-head">
-            <h2 class="sec-label">Activity</h2>
-            <a href="/timeline/" class="sec-more">Timeline &rarr;</a>
-          </div>
-          <ul class="line-list">
-            {activity.map((a) => (
-              <li>
-                <a href={a.href ?? '/timeline/'}>
-                  <time>{a.date.slice(2)}</time>
-                  <span class="kind">{a.kind}</span>
-                  <span class="t truncate">{a.title}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
       )
     }
   </div>
 </BaseLayout>
+
+<style>
+  .company {
+    font-weight: 500;
+    color: var(--color-fg);
+    text-decoration: underline;
+    text-decoration-color: var(--color-fg-3);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    transition: color 0.15s, text-decoration-color 0.15s;
+  }
+  .company:hover {
+    color: var(--color-accent);
+    text-decoration-color: var(--color-accent);
+  }
+
+  .now-list li {
+    position: relative;
+    padding: 13px 0 13px 18px;
+    border-bottom: 1px solid var(--color-line);
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--color-fg);
+  }
+  .now-list li::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 23px;
+    width: 5px;
+    height: 5px;
+    background: var(--color-accent);
+  }
+
+  /* 이름 위로 강조색 빛이 한 번 지나간다 */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (background-clip: text) or (-webkit-background-clip: text) {
+      .hero-name {
+        width: fit-content;
+        background: linear-gradient(
+            100deg,
+            var(--color-fg) 42%,
+            var(--color-accent) 50%,
+            var(--color-fg) 58%
+          )
+          100% 0 / 300% 100% no-repeat;
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        animation:
+          reveal 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both,
+          sweep 1.5s 0.45s cubic-bezier(0.3, 0.1, 0.3, 1) both;
+      }
+    }
+  }
+  @keyframes sweep {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: 0% 0;
+    }
+  }
+</style>

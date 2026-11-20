@@ -10,6 +10,8 @@ for (const item of items) {
   years.set(y, [...(years.get(y) ?? []), item]);
 }
 const external = (href?: string) => !!href && href.startsWith('http');
+// 글(POST, STUDY)은 요약까지 크게, 그 밖의 활동(자격증 등)은 한 줄로 촘촘하게 보여 준다.
+const isArticle = (item: TimelineItem) => item.kind === 'POST' || item.kind === 'STUDY';
 ---
 
 <BaseLayout title="Timeline" description="글, 공부 기록, 자격증, 오픈소스, 경력을 시간순으로">
@@ -20,7 +22,7 @@ const external = (href?: string) => !!href && href.startsWith('http');
           <h2 class="year-label">{year}</h2>
           <ol class="rail">
             {list.map((item) => (
-              <li class="entry">
+              <li class:list={['entry', !isArticle(item) && 'compact']}>
                 <p class="meta-line">
                   {metaDateFromString(item.date)}
                   <span class="dot">·</span>
@@ -38,7 +40,7 @@ const external = (href?: string) => !!href && href.startsWith('http');
                     </>
                   )}
                 </p>
-                <h3 class="mt-2 text-[19px] tracking-[-0.02em]">
+                <h3 class="title">
                   {item.href ? (
                     <a
                       href={item.href}
@@ -52,9 +54,10 @@ const external = (href?: string) => !!href && href.startsWith('http');
                   )}
                 </h3>
                 {item.summary && <p class="mt-1.5 line-clamp-2 text-[15px] leading-[1.75] text-fg-2">{item.summary}</p>}
-                {item.kind === 'POST' && item.entry && (
+                {/* 커버는 글에 cover 이미지가 있을 때만 보인다(자동 커버는 그리지 않는다). */}
+                {item.entry?.data.cover && (
                   <a href={item.href} class="mt-5 block" tabindex="-1" aria-hidden="true">
-                    <Cover entry={item.entry} size="card" />
+                    <Cover entry={item.entry} size="hero" />
                   </a>
                 )}
               </li>
@@ -83,30 +86,46 @@ const external = (href?: string) => !!href && href.startsWith('http');
   .rail {
     position: relative;
     margin: 0;
-    padding: 0 0 24px 30px;
+    padding: 12px 0 24px 30px;
     border-left: 1px solid var(--color-line);
   }
   .entry {
+    --pad: 26px;
     position: relative;
-    padding: 36px 0 28px;
+    padding: var(--pad) 0;
   }
-  .entry:first-child {
-    padding-top: 40px;
+  /* 자격증·경력 같은 한 줄 항목은 간격을 절반으로 줄인다 */
+  .entry.compact {
+    --pad: 13px;
+  }
+  .title {
+    margin-top: 8px;
+    font-size: 19px;
+    letter-spacing: -0.02em;
+  }
+  .compact .title {
+    margin-top: 3px;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
   }
   /* 세로선 위의 작은 원 */
   .entry::before {
     content: '';
     position: absolute;
     left: -35px;
-    top: calc(36px + 3px);
+    top: calc(var(--pad) + 4px);
     width: 9px;
     height: 9px;
     border: 1px solid var(--color-fg-3);
     border-radius: 50%;
     background: var(--color-bg);
   }
-  .entry:first-child::before {
-    top: calc(40px + 3px);
+  .entry.compact::before {
+    left: -33.5px;
+    width: 6px;
+    height: 6px;
+    top: calc(var(--pad) + 6px);
   }
   @media (max-width: 767px) {
     .year-label {
@@ -118,6 +137,9 @@ const external = (href?: string) => !!href && href.startsWith('http');
     }
     .entry::before {
       left: -27px;
+    }
+    .entry.compact::before {
+      left: -25.5px;
     }
   }
 </style>

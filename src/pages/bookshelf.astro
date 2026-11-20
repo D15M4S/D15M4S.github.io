@@ -4,6 +4,7 @@ import BookList from '../components/BookList.astro';
 import { books } from '../data/books';
 
 const reading = books.filter((b) => b.status === 'reading');
+// 최근 다 읽은 순. 다 읽은 달이 없으면 목록 순서를 따른다.
 const read = books
   .filter((b) => b.status === 'read')
   .sort((a, b) => (b.finished ?? '').localeCompare(a.finished ?? ''));
@@ -18,16 +19,16 @@ const read = books
       <>
         <p class="reveal mb-10 text-[14.5px] text-fg-3">읽고 있는 책과 읽은 책입니다.</p>
         {reading.length > 0 && (
-          <section class="reveal reveal-2">
-            <div class="sec-head mb-4">
+          <section class="reveal reveal-2 mb-14">
+            <div class="sec-head mb-5">
               <h2 class="sec-label">Reading</h2>
             </div>
             <BookList books={reading} />
           </section>
         )}
         {read.length > 0 && (
-          <section class="reveal reveal-3 mt-14">
-            <div class="sec-head mb-4">
+          <section class="reveal reveal-3">
+            <div class="sec-head mb-5">
               <h2 class="sec-label">Read</h2>
             </div>
             <BookList books={read} />

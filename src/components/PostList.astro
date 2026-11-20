@@ -1,12 +1,14 @@
 ---
-// 홈의 글 목록: 날짜 | 제목 + 두 줄 요약 | 썸네일
-import type { CollectionEntry } from 'astro:content';
+// 글 행 목록: 날짜 | 제목 + 두 줄 요약 | 썸네일. 홈과 Posts 페이지가 함께 쓴다.
 import Cover from './Cover.astro';
+import { kindLabel, type Entry } from '../utils';
 
 interface Props {
-  posts: CollectionEntry<'posts'>[];
+  posts: Entry[];
+  /** Posts와 Study를 한 목록에 섞을 때 날짜 옆에 종류(POST/STUDY)를 붙인다. */
+  showKind?: boolean;
 }
-const { posts } = Astro.props;
+const { posts, showKind = false } = Astro.props;
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 ---
 
@@ -14,14 +16,16 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
   {
     posts.map((post) => (
       <li class="border-b border-line">
-        <a href={`/posts/${post.id}/`} class="post-row group flex items-center gap-6 py-4 max-md:gap-4">
-          <time class="w-[86px] flex-none self-start pt-[3px] font-mono text-[11px] tracking-wide text-fg-3 max-md:hidden" datetime={post.data.date.toISOString()}>
-            {iso(post.data.date)}
-          </time>
+        <a href={`/${post.collection}/${post.id}/`} class="post-row group flex items-center gap-6 py-4 max-md:gap-4">
+          <span class="w-[86px] flex-none self-start pt-[3px] font-mono text-[11px] tracking-wide text-fg-3 max-md:hidden">
+            <time class="block" datetime={post.data.date.toISOString()}>{iso(post.data.date)}</time>
+            {showKind && <span class="mt-1 block tracking-[0.08em]">{kindLabel(post.collection)}</span>}
+          </span>
           <span class="min-w-0 flex-1">
-            <time class="mb-1 hidden font-mono text-[11px] text-fg-3 max-md:block" datetime={post.data.date.toISOString()}>
-              {iso(post.data.date)}
-            </time>
+            <span class="mb-1 hidden font-mono text-[11px] text-fg-3 max-md:block">
+              <time datetime={post.data.date.toISOString()}>{iso(post.data.date)}</time>
+              {showKind && <span class="ml-2 tracking-[0.08em]">{kindLabel(post.collection)}</span>}
+            </span>
             <span class="block text-[15px] leading-snug font-semibold text-fg transition-colors group-hover:text-accent">
               {post.data.title}
             </span>
@@ -29,7 +33,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
               {post.data.description}
             </span>
           </span>
-          <span class="thumb w-[88px] flex-none">
+          <span class="thumb flex-none">
             <Cover entry={post} size="thumb" />
           </span>
         </a>
