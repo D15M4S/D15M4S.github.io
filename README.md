@@ -19,7 +19,7 @@ npm run preview  # 빌드 결과 미리보기 (검색은 여기서만 동작)
 | 종류 | 폴더 | 용도 | 노출 |
 | --- | --- | --- | --- |
 | Post | `src/content/posts/` | 정리한 글 | 홈, `/writing/`, RSS |
-| Study | `src/content/study/` | 공부 기록, 짧은 글 | 홈, `/writing/` (카테고리 옆에 Study 표시) |
+| Study | `src/content/study/` | 공부 기록, 짧은 글 | 홈, `/writing/` (주제 옆에 Study 표시) |
 
 1. 해당 폴더에 `.md`(또는 `.mdx`) 파일을 만든다. 파일 이름이 URL이 된다. 예: `src/content/posts/vllm-benchmark.md` → `/posts/vllm-benchmark/`
 2. 파일 맨 위에 frontmatter를 쓴다. `_template.md`를 복사하면 편하다.
@@ -30,7 +30,7 @@ title: 'vLLM 벤치마크 정리'
 description: '목록에 보이는 한 줄 설명'
 date: 2026-11-20
 updated: 2026-11-25   # 선택
-category: llm-serving # 필수. 아래 "분류" 참고
+topic: serving        # 필수. 아래 "분류" 참고
 tags: ['vllm', 'benchmark']  # 0~4개, 소문자 영어
 series: vllm-benchmark     # 선택. 시리즈 slug
 seriesOrder: 1             # 선택. 시리즈 안의 순서(series를 쓰면 필수)
@@ -46,15 +46,20 @@ cover: ./images/cover.png  # 선택. 글 위쪽에 보인다(md 파일 기준 �
 
 분류는 세 가지다. 표시 이름과 설명은 `src/data/taxonomy.ts`에 있다.
 
-- **카테고리**(필수, 글마다 하나): `llm-serving`(LLM Serving), `infra-k8s`(Infra & K8s), `open-source`(Open Source),
-  `paper`(Paper), `deep-learning`(Deep Learning), `notes`(Notes). 주소는 `/category/<slug>/`이다.
-  글이 없는 카테고리는 탭과 페이지가 만들어지지 않는다.
-- **시리즈**(선택): 여러 편으로 이어지는 글 묶음. 먼저 `src/data/taxonomy.ts`의 `SERIES`에 slug, 제목, 설명,
+- **주제**(필수, 글마다 하나): `quantization`(양자화), `llm`(LLM), `serving`(Serving), `kubernetes`(Kubernetes),
+  `open-source`(Open Source), `notes`(Notes). 주소는 `/topic/<slug>/`이다.
+  글이 없는 주제는 목록에 보이지 않고 페이지도 만들어지지 않는다.
+  - 주제보다 좁은 말(vLLM, AWQ, HPA)은 태그로 적는다.
+  - 논문 리뷰는 주제가 아니고 글의 형식이다. 논문이 다루는 주제에 넣고 태그 `paper-review`를 붙인다.
+    이어 읽는 논문은 시리즈로 묶는다.
+  - 한 태그로 글이 3편 이상 모이면 주제로 올린다. 주제는 7개 이하로 둔다.
+- **시리즈**(선택): 여러 편으로 이어지는 글 묶음. 시리즈는 주제 하나에 속하고, 시리즈의 글은 모두 그 주제를 쓴다
+  (다르면 빌드가 멈춘다). 먼저 `src/data/taxonomy.ts`의 `SERIES`에 slug, 제목, 설명, `topic`,
   `status`(`ongoing` 또는 `complete`), `plannedTotal`(선택, 계획한 전체 편 수)을 등록한다. 그다음 글에 `series`와
-  `seriesOrder`를 적는다. 주소는 `/series/`(목록)와 `/series/<slug>/`이다. 글 상세에는 제목 아래에 시리즈 이름,
+  `seriesOrder`(읽는 순서)를 적는다. 주소는 `/series/`(목록)와 `/series/<slug>/`이다. 글 상세에는 제목 아래에 시리즈 이름,
   현재 편/전체 편, 편 목록이 나오고 글 끝에 이전·다음 편 링크가 나온다. `plannedTotal`이 쓴 편보다 크면 남은 편이
   "예정"으로 보인다. 등록한 시리즈에 글이 없으면 시리즈 페이지와 링크는 만들어지지 않는다.
-- **태그**(선택): 카테고리보다 좁은 주제. 규칙은 0~4개, 소문자 영어(여러 단어는 `-`로 잇는다). 예: `vllm`, `kv-cache`.
+- **태그**(선택): 주제보다 좁은 말. 규칙은 0~4개, 소문자 영어(여러 단어는 `-`로 잇는다). 예: `vllm`, `kv-cache`.
   주소는 `/tags/<tag>/`이다.
 
 ### draft
@@ -113,13 +118,14 @@ import Benchmark from '../../components/Benchmark.astro';
 
 - 홈의 히어로 아래에는 "Writing" 목록 하나만 있다. Post와 Study를 합쳐 최신순으로 최대 10편을 보여 준다.
   편 수는 `src/pages/index.astro`의 `LIMIT`에서 바꾼다. 목록 아래의 링크로 `/writing/`에 간다.
-- 행은 제목, 한 줄 부제(`description`), 오른쪽의 날짜와 카테고리로 이루어진다(`src/components/PostList.astro`).
-  썸네일은 없다. 640px 이하에서는 날짜와 카테고리가 부제 아래 한 줄로 접힌다.
-- `/writing/`은 전체 글을 연도별로 묶어 보여 준다(`src/components/WritingIndex.astro`). 카테고리 탭은
-  `/category/<slug>/` 페이지로 가는 링크이다. Post/Study 전환은 스크립트로 거르고 주소에 `?kind=post|study`를 붙인다.
+- 행은 제목, 한 줄 부제(`description`), 오른쪽의 날짜와 주제로 이루어진다(`src/components/PostList.astro`).
+  썸네일은 없다. 640px 이하에서는 날짜와 주제가 부제 아래 한 줄로 접힌다.
+- `/writing/`은 전체 글을 연도별로 묶어 보여 준다(`src/components/WritingIndex.astro`). 주제 탭은
+  `/topic/<slug>/` 페이지로 가는 링크이다. Post/Study 전환은 스크립트로 거르고 주소에 `?kind=post|study`를 붙인다.
   스크립트가 꺼져 있으면 전환 버튼이 숨고 전체 목록이 보인다.
 - 예전 목록 주소 `/posts/`, `/study/`는 `/writing/`, `/writing/?kind=study`로 넘어가는 페이지이다
-  (`src/layouts/RedirectLayout.astro`, meta refresh). 글 상세 주소 `/posts/<slug>/`, `/study/<slug>/`는 그대로다.
+  (`src/layouts/RedirectLayout.astro`, meta refresh). 예전 카테고리 주소 `/category/notes/`도 같은 방식으로
+  `/topic/notes/`에 넘어간다. 글 상세 주소 `/posts/<slug>/`, `/study/<slug>/`는 그대로다.
 
 ## Bookshelf
 

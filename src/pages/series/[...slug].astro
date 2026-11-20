@@ -3,7 +3,7 @@
 // 글이 달린 시리즈가 없으면 두 페이지 모두 만들지 않는다.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getWriting, seriesEntries, seriesProgress, formatDate, type Entry } from '../../utils';
-import { CATEGORIES, SERIES } from '../../data/taxonomy';
+import { TOPICS, SERIES } from '../../data/taxonomy';
 
 interface Item {
   slug: string;
@@ -42,7 +42,7 @@ const num = (n: number) => String(n).padStart(2, '0');
         <p class="state">
           {seriesProgress(item.slug, item.entries.length)}
           <span class="sep">·</span>
-          <a href={`/category/${item.entries[0].data.category}/`}>{CATEGORIES[item.entries[0].data.category].name}</a>
+          <a href={`/topic/${info.topic}/`}>{TOPICS[info.topic].name}</a>
           <span class="sep">·</span>
           <a href="/series/">모든 시리즈</a>
         </p>

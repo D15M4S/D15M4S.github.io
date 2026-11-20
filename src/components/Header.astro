@@ -9,7 +9,7 @@ const nav = [
   { href: '/about/', label: 'About' },
 ];
 // 글 목록, 분류, 글 상세는 모두 Writing에 속한다.
-const WRITING = ['/writing', '/category', '/series', '/tags', '/posts', '/study'];
+const WRITING = ['/writing', '/topic', '/series', '/tags', '/posts', '/study'];
 const isActive = (href: string) =>
   href === '/writing/' ? WRITING.some((p) => path.startsWith(p)) : path.startsWith(href.replace(/\/$/, ''));
 ---

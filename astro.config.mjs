@@ -8,8 +8,8 @@ import { codeBlock } from './src/lib/code-block.mjs';
 
 export default defineConfig({
   site: 'https://d15m4s.github.io',
-  // 예전 목록 주소(/posts/, /study/)는 Writing으로 넘기는 페이지라서 sitemap에서 뺀다.
-  integrations: [mdx(), sitemap({ filter: (page) => !/\/(posts|study)\/$/.test(page) })],
+  // 예전 주소(/posts/, /study/, /category/...)는 새 주소로 넘기는 페이지라서 sitemap에서 뺀다.
+  integrations: [mdx(), sitemap({ filter: (page) => !/\/(posts|study)\/$|\/category\//.test(page) })],
 
   markdown: {
     shikiConfig: {

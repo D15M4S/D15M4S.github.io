@@ -2,7 +2,7 @@
 title: '이 블로그를 Astro로 만든 과정'
 description: 'Astro 5로 블로그를 만들며 한 작업 기록'
 date: 2026-11-20
-category: notes
+topic: notes
 tags: ['astro', 'blog']
 ---
 

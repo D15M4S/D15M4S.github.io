@@ -1,7 +1,7 @@
 import rss from '@astrojs/rss';
 import { getPublished } from '../utils';
 import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
-import { CATEGORIES } from '../data/taxonomy';
+import { TOPICS } from '../data/taxonomy';
 
 export async function GET(context) {
   const posts = await getPublished('posts');
@@ -13,7 +13,7 @@ export async function GET(context) {
       title: post.data.title,
       description: post.data.description,
       pubDate: post.data.date,
-      categories: [CATEGORIES[post.data.category].name, ...post.data.tags],
+      categories: [TOPICS[post.data.topic].name, ...post.data.tags],
       link: `/posts/${post.id}/`,
     })),
     customData: '<language>ko</language>',

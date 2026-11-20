@@ -3,21 +3,21 @@ title: '블로그를 시작합니다'
 description: '이 블로그의 구조와 글을 분류하는 방법'
 date: 2026-11-20
 updated: 2026-11-21
-category: notes
+topic: notes
 tags: ['blog']
 ---
 
-이 블로그에는 일하면서 다루는 LLM 서빙과 추론 인프라에 관한 내용을 기록합니다. 모든 글은 메뉴의 Writing에 모이고, 종류, 카테고리, 시리즈, 태그로 분류합니다.
+이 블로그에는 일하면서 다루는 LLM 서빙과 추론 인프라에 관한 내용을 기록합니다. 모든 글은 메뉴의 Writing에 모이고, 종류, 주제, 시리즈, 태그로 분류합니다.
 
 ## Post와 Study
 
 글의 종류는 두 가지입니다. Post는 정리한 글입니다. 문제, 시도한 방법, 결과를 한 편으로 묶어 다른 사람이 읽어도 따라올 수 있게 씁니다. Study는 공부하면서 남기는 짧은 기록이고, 정리가 덜 되어도 올립니다.
 
-Writing 목록에서는 두 종류가 날짜순으로 함께 보입니다. 목록 위의 Post, Study 버튼으로 한 종류만 볼 수 있습니다. Study 글은 카테고리 옆에 Study라고 적혀 있습니다. RSS에는 Post만 나옵니다.
+Writing 목록에서는 두 종류가 날짜순으로 함께 보입니다. 목록 위의 Post, Study 버튼으로 한 종류만 볼 수 있습니다. Study 글은 주제 옆에 Study라고 적혀 있습니다. RSS에는 Post만 나옵니다.
 
-## 카테고리
+## 주제
 
-글마다 카테고리를 하나 정합니다. 카테고리는 LLM Serving, Infra & K8s, Open Source, Paper, Deep Learning, Notes 여섯 가지입니다. Writing 목록의 탭에는 글이 있는 카테고리만 보입니다.
+글마다 주제를 하나 정합니다. 주제는 양자화, LLM, Serving, Kubernetes, Open Source, Notes 여섯 가지입니다. Writing 목록의 탭에는 글이 있는 주제만 보입니다.
 
 ## 시리즈
 
@@ -25,7 +25,7 @@ Writing 목록에서는 두 종류가 날짜순으로 함께 보입니다. 목�
 
 ## 태그
 
-태그는 카테고리보다 좁은 주제를 적을 때 붙입니다. 태그 페이지에서는 Post와 Study를 함께 모아 봅니다.[^1]
+태그는 주제보다 좁은 말을 적을 때 붙입니다. 태그 페이지에서는 Post와 Study를 함께 모아 봅니다.[^1]
 
 ## 글 형식
 
@@ -36,7 +36,7 @@ Writing 목록에서는 두 종류가 날짜순으로 함께 보입니다. 목�
 title: '블로그를 시작합니다'
 description: '이 블로그의 구조와 글을 분류하는 방법'
 date: 2026-11-20
-category: notes
+topic: notes
 tags: ['blog']
 draft: false
 ---

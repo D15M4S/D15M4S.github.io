@@ -2,8 +2,8 @@
 import type { MarkdownHeading } from 'astro';
 import BaseLayout from './BaseLayout.astro';
 import Cover from '../components/Cover.astro';
-import { formatDate, readingTime, kindLabel, categoryLabel, getWriting, seriesEntries, type Entry, type Kind } from '../utils';
-import { CATEGORIES, SERIES } from '../data/taxonomy';
+import { formatDate, readingTime, kindLabel, topicLabel, getWriting, seriesEntries, type Entry, type Kind } from '../utils';
+import { TOPICS, SERIES } from '../data/taxonomy';
 import { ROLE, LINKS, AUTHOR } from '../consts';
 
 interface Props {
@@ -16,7 +16,7 @@ interface Props {
 }
 
 const { entry, kind, prev, next, headings } = Astro.props;
-const { title, description, date, updated, tags, cover, category, series } = entry.data;
+const { title, description, date, updated, tags, cover, topic, series } = entry.data;
 // 시리즈 글이면 같은 시리즈의 편 목록과 이전·다음 편을 찾는다.
 const parts = series ? seriesEntries(await getWriting(), series) : [];
 const partIndex = parts.findIndex((e) => e.collection === entry.collection && e.id === entry.id);
@@ -39,11 +39,11 @@ const hasToc = toc.length >= 3;
   article={{ published: date, modified: updated, tags }}
 >
   <div class="relative">
-    <article data-pagefind-body data-pagefind-meta={`category:${categoryLabel(entry)}`}>
+    <article data-pagefind-body data-pagefind-meta={`topic:${topicLabel(entry)}`}>
       <header class="reveal">
         <h1 class="mt-2 text-[32px] leading-tight tracking-[-0.03em] max-md:text-[26px]">{title}</h1>
         <p class="mt-2.5 flex flex-wrap items-center gap-x-2 text-[12.5px] text-fg-3" data-pagefind-ignore>
-          <a href={`/category/${category}/`} class="transition-colors hover:text-fg">{CATEGORIES[category].name}</a>
+          <a href={`/topic/${topic}/`} class="transition-colors hover:text-fg">{TOPICS[topic].name}</a>
           <span>· Written on {formatDate(date)}</span>
           {updated && <span>· Updated {formatDate(updated)}</span>}
           <span>· {minutes} min read</span>

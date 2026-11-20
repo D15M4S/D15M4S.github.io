@@ -1,7 +1,7 @@
 ---
-// 글 행 목록: 제목 + 한 줄 부제 | 오른쪽에 날짜와 카테고리. 홈, Writing, 카테고리, 태그, 시리즈 목록이 함께 쓴다.
-// 640px 이하에서는 오른쪽 열이 부제 아래 "날짜 · 카테고리" 한 줄로 접힌다.
-import { categoryLabel, formatDate, type Entry } from '../utils';
+// 글 행 목록: 제목 + 한 줄 부제 | 오른쪽에 날짜와 주제. 홈, Writing, 주제, 태그 목록이 함께 쓴다.
+// 640px 이하에서는 오른쪽 열이 부제 아래 "날짜 · 주제" 한 줄로 접힌다.
+import { topicLabel, formatDate, type Entry } from '../utils';
 
 interface Props {
   posts: Entry[];
@@ -30,7 +30,7 @@ const sections: [number | null, Entry[]][] = byYear ? [...groups] : [[null, post
                 {formatDate(post.data.date)}
               </time>
               <span class="s">{post.data.description}</span>
-              <span class="c">{categoryLabel(post)}</span>
+              <span class="c">{topicLabel(post)}</span>
               {post.data.featured && <span class="sr-only">대표글</span>}
             </a>
           </li>

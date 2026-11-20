@@ -1,5 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { CATEGORIES, SERIES } from './data/taxonomy';
+import { TOPICS, SERIES } from './data/taxonomy';
 
 export type Kind = 'posts' | 'study';
 export type Entry = CollectionEntry<'posts'> | CollectionEntry<'study'>;
@@ -21,13 +21,16 @@ export async function getWriting(): Promise<Entry[]> {
     if (series && seriesOrder === undefined) {
       throw new Error(`${e.collection}/${e.id}: series를 쓰면 seriesOrder도 적어야 합니다.`);
     }
+    if (series && SERIES[series].topic !== e.data.topic) {
+      throw new Error(`${e.collection}/${e.id}: 시리즈 "${series}"의 글은 topic이 "${SERIES[series].topic}"이어야 합니다.`);
+    }
   }
   return all.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 }
 
-/** 목록과 검색에 보이는 분류 이름. Study 글은 "카테고리 · Study"로 적는다. */
-export const categoryLabel = (entry: Entry) =>
-  CATEGORIES[entry.data.category].name + (entry.collection === 'study' ? ' · Study' : '');
+/** 목록과 검색에 보이는 분류 이름. Study 글은 "주제 · Study"로 적는다. */
+export const topicLabel = (entry: Entry) =>
+  TOPICS[entry.data.topic].name + (entry.collection === 'study' ? ' · Study' : '');
 
 /** 한 시리즈의 글을 seriesOrder 순으로 반환한다. */
 export const seriesEntries = (all: Entry[], slug: string) =>
