@@ -42,13 +42,14 @@ const hasToc = toc.length >= 3;
     <article data-pagefind-body data-pagefind-meta={`topic:${topicLabel(entry)}`}>
       <header class="reveal">
         <h1 class="mt-2 text-[32px] leading-tight tracking-[-0.03em] max-md:text-[26px]">{title}</h1>
-        <p class="mt-2.5 flex flex-wrap items-center gap-x-2 text-[12.5px] text-fg-3" data-pagefind-ignore>
-          <a href={`/topic/${topic}/`} class="transition-colors hover:text-fg">{TOPICS[topic].name}</a>
+        <p class="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-fg-3" data-pagefind-ignore>
+          {/* 주제와 태그 링크: 글자 크기는 그대로이고 누르는 영역만 높이 26px로 넓힌다. 줄이 넘어가면 줄 사이를 4px 띄워 위아래 링크의 영역이 겹치지 않게 한다. */}
+          <a href={`/topic/${topic}/`} class="-mx-1 -my-0.5 px-1 py-0.5 transition-colors hover:text-fg">{TOPICS[topic].name}</a>
           <span>· Written on {formatDate(date)}</span>
           {updated && <span>· Updated {formatDate(updated)}</span>}
           <span>· {minutes} min read</span>
           {tags.map((tag) => (
-            <a href={`/tags/${tag}/`} class="transition-colors hover:text-fg">#{tag}</a>
+            <a href={`/tags/${tag}/`} class="-mx-1 -my-0.5 px-1 py-0.5 transition-colors hover:text-fg">#{tag}</a>
           ))}
         </p>
       </header>

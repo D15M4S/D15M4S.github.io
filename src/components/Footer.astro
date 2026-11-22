@@ -30,10 +30,11 @@ const icons = [
     <a href="/" aria-label="홈" class="text-[15px] font-bold tracking-[0.04em] text-fg">
       DISMAS
     </a>
-    <span class="flex items-center gap-4">
+    {/* 아이콘은 17px 그대로이고 누르는 영역만 33×44px이다. 바깥 여백은 음수 margin으로 되돌린다. */}
+    <span class="-my-[13.5px] -mr-2 flex items-center">
       {
         icons.map((i) => (
-          <a href={i.href} aria-label={i.label} title={i.label} class="inline-flex text-fg-3 transition-colors hover:text-fg">
+          <a href={i.href} aria-label={i.label} title={i.label} class="inline-flex px-2 py-[13.5px] text-fg-3 transition-colors hover:text-fg">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d={i.d} />
             </svg>
