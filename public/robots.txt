@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://d15m4s.github.io/sitemap-index.xml

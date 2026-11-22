@@ -20,12 +20,28 @@ interface Props {
   article?: { published: Date; modified?: Date; tags: string[] };
   /** 겨울 시즌에 헤더와 히어로 뒤로 눈 배경을 깐다(홈에서만 쓴다). */
   backdrop?: boolean;
+  /** 검색 엔진이 색인하지 않게 한다(404). 주소가 정해지지 않은 페이지라서 canonical과 og:url도 뺀다. */
+  noindex?: boolean;
 }
 
-const { title, description = SITE_DESCRIPTION, type = 'website', image = '/og/default.png', article, backdrop = false } = Astro.props;
+const { title, description = SITE_DESCRIPTION, type = 'website', image = '/og/default.png', article, backdrop = false, noindex = false } = Astro.props;
 const fullTitle = title ? `${title} | ${SITE_TITLE}` : SITE_TITLE;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
 const ogImage = new URL(image, Astro.site ?? Astro.url);
+// 글 페이지의 구조화 데이터(schema.org BlogPosting). 넣을 때 "<"를 이스케이프해서 제목에 </script>가 있어도 끊기지 않게 한다.
+const jsonLd = article && {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: title,
+  description,
+  datePublished: article.published.toISOString(),
+  dateModified: (article.modified ?? article.published).toISOString(),
+  author: { '@type': 'Person', name: AUTHOR, url: new URL('/about/', Astro.site ?? Astro.url).href },
+  url: canonical.href,
+  mainEntityOfPage: canonical.href,
+  image: ogImage.href,
+  keywords: article.tags.join(', ') || undefined,
+};
 ---
 
 <!doctype html>
@@ -36,8 +52,10 @@ const ogImage = new URL(image, Astro.site ?? Astro.url);
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <meta name="author" content={AUTHOR} />
-    <link rel="canonical" href={canonical} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="alternate" type="application/rss+xml" title={SITE_TITLE} href="/rss.xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
 
@@ -46,7 +64,7 @@ const ogImage = new URL(image, Astro.site ?? Astro.url);
     <meta property="og:type" content={type} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
+    {!noindex && <meta property="og:url" content={canonical} />}
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
@@ -62,6 +80,7 @@ const ogImage = new URL(image, Astro.site ?? Astro.url);
     <meta name="twitter:image" content={ogImage} />
     <meta name="twitter:image:alt" content={title ?? SITE_TITLE} />
     <meta name="generator" content={Astro.generator} />
+    {jsonLd && <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />}
 
     <script is:inline>
       // 깜빡임 방지: 첫 페인트 전에 테마와 시즌을 정한다.
