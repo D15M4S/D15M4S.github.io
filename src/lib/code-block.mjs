@@ -39,7 +39,7 @@ export function codeBlock() {
     span(node) {
       const style = node.properties.style;
       if (typeof style === 'string') {
-        node.properties.style = style.replace(/^color:(#[0-9A-Fa-f]{6})/, (m, c) => 'color:' + (LIGHT_FIX[c.toUpperCase()] ?? c));
+        node.properties.style = style.replace(/^color:(#[0-9A-Fa-f]{6})/, (_, c) => 'color:' + (LIGHT_FIX[c.toUpperCase()] ?? c));
       }
     },
     line(node, line) {

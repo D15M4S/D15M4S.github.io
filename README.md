@@ -10,6 +10,7 @@ npm install
 npm run dev      # http://localhost:4321
 npm run build    # dist/ 에 정적 파일 생성 + Pagefind 검색 인덱스(dist/pagefind)
 npm run preview  # 빌드 결과 미리보기 (검색은 여기서만 동작)
+npm run check    # 타입 검사(astro check). 오류 0을 유지한다
 ```
 
 ## 글 쓰기
@@ -138,7 +139,7 @@ import Benchmark from '../../components/Benchmark.astro';
 `finished`(다 읽은 달)가 있으면 Bookshelf에서 최근 다 읽은 순으로 놓인다. 없으면 배열의 순서를 따른다.
 
 표지는 `public/books/`에 저장한 파일만 쓴다(외부 주소를 직접 걸지 않는다). 폭 300px 안팎, 100KB 이하로 줄여 넣고
-출처를 `public/books/SOURCES.md`에 적는다. `cover`가 없는 책은 제목을 넣은 대체 표지가 같은 크기로 그려진다.
+출처를 `docs/credits/books.md`에 적는다(이 문서는 사이트에 게시하지 않는다). `cover`가 없는 책은 제목을 넣은 대체 표지가 같은 크기로 그려진다.
 
 ## 홈 ASCII 아트
 
@@ -171,13 +172,21 @@ OG 이미지(1200×630 PNG)는 빌드 때 글마다 만든다(`src/pages/og/[...
 
 `main` 브랜치에 push하면 `.github/workflows/deploy.yml`이 빌드하고 GitHub Pages에 배포한다.
 저장소 Settings → Pages → Source를 **GitHub Actions**로 설정해야 한다.
+워크플로는 `withastro/action`(버전 고정)으로 Node 22에서 `npm run build`를 실행하므로 Pagefind 인덱스도 함께 만들어진다.
+`public/robots.txt`는 sitemap 주소를 알린다. 404 페이지는 `noindex`이다.
 
 ## 디자인 수정
 
 스타일은 Tailwind CSS v4 유틸리티(레이아웃·간격·반응형)와 컴포넌트 CSS(헤더, 검색, 커버, 본문 등)를 함께 쓴다.
-색과 글꼴 토큰은 `src/styles/global.css`의 `@theme`에서 바꾼다. UI는 흑백이고 강조색이 없다. 위계와 상태는 명도, 굵기, 밑줄, 선으로 나타낸다
-(현재 메뉴는 굵은 글자와 밑줄, 링크는 밑줄, 포커스는 글자색 2px 링). 색을 쓰는 곳은 겨울 트리의 금색 전구와 별, 코드 블록의 문법 색뿐이다.
-기본 테마는 다크이다. 시스템 설정과 관계없이 처음 방문은 다크이고, 헤더 토글로 라이트를 고르면 그 값을 저장한다. `?theme=light` 또는 `?theme=dark`를 주소에 붙이면 저장하지 않고 그 테마로 볼 수 있다.
+색과 글꼴 토큰은 `src/styles/global.css`에서 바꾼다. `@theme`의 값이 기본(다크)이고, 라이트 값은 그 아래 `:root[data-theme='light']`에 있다. UI는 흑백이고 강조색이 없다. 위계와 상태는 명도, 굵기, 밑줄, 선으로 나타낸다
+(현재 메뉴는 굵은 글자와 밑줄, 링크는 밑줄, 포커스는 글자색 2px 링). 색을 쓰는 곳은 겨울 트리의 금색 전구와 별, 코드 블록의 문법 색, 홈 히어로의 ezCaretech 워드마크(원본 색, 출처는 `docs/credits/brands.md`)뿐이다.
+기본 테마는 다크이다. 시스템 설정과 관계없이 처음 방문은 다크이고, 스크립트가 꺼져 있어도 다크로 보인다. 헤더 토글로 라이트를 고르면 그 값을 저장한다. `?theme=light` 또는 `?theme=dark`를 주소에 붙이면 저장하지 않고 그 테마로 볼 수 있다.
+
+글꼴은 Pretendard이다. `pretendard` npm 패키지(버전 고정)의 variable dynamic-subset CSS와 woff2를 Astro가 번들해서 사이트에서 직접 제공한다
+(외부 CDN 없음, `BaseLayout.astro`의 import). 글꼴 파일이 오기 전에는 `global.css`의 `Pretendard Fallback`(폭을 맞춘 맑은 고딕)이나 시스템 글꼴이 보인다.
+
+`public/`의 그림: 아바타는 표시 크기 52px의 2배, 3배인 `avatar-104.webp`, `avatar-156.webp`이다. favicon은 `favicon.svg`,
+`favicon-32.png`, `apple-touch-icon.png`(180px)이다. 그림을 바꾸면 세 크기를 함께 다시 만든다.
 
 페이지 전환은 Astro의 `<ClientRouter />`를 쓴다. 그래서 컴포넌트의 스크립트는 `astro:page-load` 이벤트에서 다시 준비하거나
 `document`에 한 번만 건 리스너(위임)로 동작한다. 스크립트를 새로 넣을 때도 이 방식을 따른다.

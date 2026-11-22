@@ -16,7 +16,7 @@
  * }
  *
  * cover가 없는 책은 제목을 넣은 대체 표지가 자동으로 그려진다.
- * 표지 이미지를 추가하면 출처를 public/books/SOURCES.md에 적는다.
+ * 표지 이미지를 추가하면 출처를 docs/credits/books.md에 적는다.
  */
 export interface Book {
   title: string;
