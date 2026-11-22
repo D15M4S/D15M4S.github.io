@@ -8,7 +8,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Search from '../components/Search.astro';
 import SnowBackdrop from '../components/SnowBackdrop.astro';
-import { SITE_TITLE, SITE_DESCRIPTION, AUTHOR } from '../consts';
+import { SITE_TITLE, SITE_DESCRIPTION, AUTHOR, LINKS } from '../consts';
 
 interface Props {
   title?: string;
@@ -36,7 +36,7 @@ const jsonLd = article && {
   description,
   datePublished: article.published.toISOString(),
   dateModified: (article.modified ?? article.published).toISOString(),
-  author: { '@type': 'Person', name: AUTHOR, url: new URL('/about/', Astro.site ?? Astro.url).href },
+  author: { '@type': 'Person', name: AUTHOR, url: LINKS.github },
   url: canonical.href,
   mainEntityOfPage: canonical.href,
   image: ogImage.href,

@@ -6,7 +6,6 @@ const nav = [
   { href: '/writing/', label: 'Writing' },
   // 책 목록이 비어 있으면 메뉴에서 숨긴다(빌드 시 판단).
   ...(books.length > 0 ? [{ href: '/bookshelf/', label: 'Bookshelf' }] : []),
-  { href: '/about/', label: 'About' },
 ];
 // 글 목록, 분류, 글 상세는 모두 Writing에 속한다.
 const WRITING = ['/writing', '/topic', '/series', '/tags', '/posts', '/study'];
